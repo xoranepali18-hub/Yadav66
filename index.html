@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>WORLD CURRENCY LIVE</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-512.png"><meta name="theme-color" content="#5b5bf0"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#f3f5fb;--card:#fff;--tx:#14182b;--mu:#6b7390;--bd:#e3e7f3;--ac:#5b5bf0;--ac2:#18b5d6;--ok:#12a150;--wa:#d98a00;--er:#d6334a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-t=dark]{--bg:#0c0f1d;--card:#161a2e;--tx:#eef1ff;--mu:#9099bb;--bd:#262b47}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;transition:background .3s}
+.w{max-width:560px;margin:0 auto;padding:14px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+h1{font-size:19px;margin:0;letter-spacing:.5px;background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.pill{font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;color:#fff}
+.live{background:var(--ok)}.cache{background:var(--wa)}.err{background:var(--er)}.load{background:var(--mu)}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);border-radius:12px;padding:8px 12px;transition:transform .15s,background .2s}
+button:active{transform:scale(.96)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:0 6px 24px rgba(40,40,120,.07);animation:in .4s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#amt{width:100%;font-size:34px;font-weight:700;border:0;border-bottom:2px solid var(--bd);background:transparent;color:var(--tx);padding:6px 0;outline:0}
+#amt:focus{border-color:var(--ac)}
+.q{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.q button{padding:5px 10px;font-size:13px}
+.row{display:flex;align-items:center;gap:8px;margin:8px 0}
+.sel{flex:1;display:flex;align-items:center;gap:10px;text-align:left;padding:12px;min-width:0}
+.sel .f{font-size:26px}.sel b{display:block}.sel small{color:var(--mu);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sw{text-align:center;margin:-2px 0}.sw button{border-radius:99px;font-size:20px;padding:6px 14px}
+.res{margin-top:12px;padding:16px;border-radius:16px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff}
+.res .big{font-size:30px;font-weight:800;word-break:break-all}.res small{opacity:.9}
+.act{display:flex;gap:8px;margin-top:10px}.act button{flex:1}
+h2{font-size:15px;margin:0 0 10px;color:var(--mu);text-transform:uppercase;letter-spacing:.6px}
+.li{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--bd);font-size:14px}.li:last-child{border:0}
+.li span:last-child{font-weight:700;text-align:right}
+.msg{color:var(--er);font-size:14px;margin:8px 0}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;z-index:9}.modal[hidden]{display:none}
+.sheet{background:var(--card);width:100%;max-width:560px;max-height:82vh;border-radius:22px 22px 0 0;padding:14px;display:flex;flex-direction:column;animation:up .25s ease}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+#q{width:100%;padding:12px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:16px;margin-bottom:8px}
+#ml{overflow:auto}.it{display:flex;align-items:center;gap:10px;padding:10px 6px;border-bottom:1px solid var(--bd);cursor:pointer}.it:hover{background:var(--bg)}.it .f{font-size:24px}.it div{flex:1;min-width:0}.it small{color:var(--mu)}
+</style></head><body><div class="w">
+<header><h1>WORLD CURRENCY LIVE</h1><div style="display:flex;gap:8px;align-items:center"><span id="st" class="pill load">LOADING</span><button id="th" aria-label="Theme">🌓</button></div></header>
+<div class="card">
+<input id="amt" inputmode="decimal" placeholder="Amount" aria-label="Amount">
+<div class="q" id="qa"></div>
+<div class="row"><button class="sel" id="fb"></button><button id="ff" aria-label="Favorite from">☆</button></div>
+<div class="sw"><button id="sw" aria-label="Swap">⇅</button></div>
+<div class="row"><button class="sel" id="tb"></button><button id="tf" aria-label="Favorite to">☆</button></div>
+<div class="res"><small id="rl">—</small><div class="big" id="out">—</div><small id="up">—</small></div>
+<div id="er" class="msg"></div>
+<div class="act"><button id="cp">📋 Copy</button><button id="cl">✕ Clear</button></div>
+</div>
+<div class="card"><h2>Compare</h2><div id="cmp"></div></div>
+<div class="card"><h2>★ Favorites</h2><div id="fv"></div></div>
+<div class="card"><h2>History</h2><div id="hs"></div><div class="act"><button id="ch">Clear history</button></div></div>
+</div>
+<div class="modal" id="m" hidden><div class="sheet"><input id="q" placeholder="Search any country, currency or code" autocomplete="off"><div id="ml"></div></div></div>
+<script>
+const D=`AF|Afghanistan|AFN|؋|Afghan afghani
+AL|Albania|ALL|L|Albanian lek
+DZ|Algeria|DZD|دج|Algerian dinar
+AD|Andorra|EUR|€|Euro
+AO|Angola|AOA|Kz|Angolan kwanza
+AG|Antigua and Barbuda|XCD|EC$|East Caribbean dollar
+AR|Argentina|ARS|$|Argentine peso
+AM|Armenia|AMD|֏|Armenian dram
+AU|Australia|AUD|A$|Australian dollar
+AT|Austria|EUR|€|Euro
+AZ|Azerbaijan|AZN|₼|Azerbaijani manat
+BS|Bahamas|BSD|B$|Bahamian dollar
+BH|Bahrain|BHD|BD|Bahraini dinar
+BD|Bangladesh|BDT|৳|Bangladeshi taka
+BB|Barbados|BBD|Bds$|Barbadian dollar
+BY|Belarus|BYN|Br|Belarusian ruble
+BE|Belgium|EUR|€|Euro
+BZ|Belize|BZD|BZ$|Belize dollar
+BJ|Benin|XOF|CFA|West African CFA franc
+BT|Bhutan|BTN|Nu.|Bhutanese ngultrum
+BO|Bolivia|BOB|Bs.|Bolivian boliviano
+BA|Bosnia and Herzegovina|BAM|KM|Bosnia convertible mark
+BW|Botswana|BWP|P|Botswana pula
+BR|Brazil|BRL|R$|Brazilian real
+BN|Brunei|BND|B$|Brunei dollar
+BG|Bulgaria|BGN|лв|Bulgarian lev
+BF|Burkina Faso|XOF|CFA|West African CFA franc
+BI|Burundi|BIF|FBu|Burundian franc
+KH|Cambodia|KHR|៛|Cambodian riel
+CM|Cameroon|XAF|FCFA|Central African CFA franc
+CA|Canada|CAD|C$|Canadian dollar
+CV|Cape Verde|CVE|$|Cape Verdean escudo
+CF|Central African Republic|XAF|FCFA|Central African CFA franc
+TD|Chad|XAF|FCFA|Central African CFA franc
+CL|Chile|CLP|$|Chilean peso
+CN|China|CNY|¥|Chinese yuan
+CO|Colombia|COP|$|Colombian peso
+KM|Comoros|KMF|CF|Comorian franc
+CG|Congo (Republic)|XAF|FCFA|Central African CFA franc
+CD|Congo (DR)|CDF|FC|Congolese franc
+CR|Costa Rica|CRC|₡|Costa Rican colón
+CI|Côte d'Ivoire|XOF|CFA|West African CFA franc
+HR|Croatia|EUR|€|Euro
+CU|Cuba|CUP|₱|Cuban peso
+CY|Cyprus|EUR|€|Euro
+CZ|Czechia|CZK|Kč|Czech koruna
+DK|Denmark|DKK|kr|Danish krone
+DJ|Djibouti|DJF|Fdj|Djiboutian franc
+DM|Dominica|XCD|EC$|East Caribbean dollar
+DO|Dominican Republic|DOP|RD$|Dominican peso
+EC|Ecuador|USD|$|US dollar
+EG|Egypt|EGP|E£|Egyptian pound
+SV|El Salvador|USD|$|US dollar
+GQ|Equatorial Guinea|XAF|FCFA|Central African CFA franc
+ER|Eritrea|ERN|Nfk|Eritrean nakfa
+EE|Estonia|EUR|€|Euro
+SZ|Eswatini|SZL|E|Swazi lilangeni
+ET|Ethiopia|ETB|Br|Ethiopian birr
+FJ|Fiji|FJD|FJ$|Fijian dollar
+FI|Finland|EUR|€|Euro
+FR|France|EUR|€|Euro
+GA|Gabon|XAF|FCFA|Central African CFA franc
+GM|Gambia|GMD|D|Gambian dalasi
+GE|Georgia|GEL|₾|Georgian lari
+DE|Germany|EUR|€|Euro
+GH|Ghana|GHS|GH₵|Ghanaian cedi
+GR|Greece|EUR|€|Euro
+GD|Grenada|XCD|EC$|East Caribbean dollar
+GT|Guatemala|GTQ|Q|Guatemalan quetzal
+GN|Guinea|GNF|FG|Guinean franc
+GW|Guinea-Bissau|XOF|CFA|West African CFA franc
+GY|Guyana|GYD|G$|Guyanese dollar
+HT|Haiti|HTG|G|Haitian gourde
+HN|Honduras|HNL|L|Honduran lempira
+HK|Hong Kong|HKD|HK$|Hong Kong dollar
+HU|Hungary|HUF|Ft|Hungarian forint
+IS|Iceland|ISK|kr|Icelandic króna
+IN|India|INR|₹|Indian rupee
+ID|Indonesia|IDR|Rp|Indonesian rupiah
+IR|Iran|IRR|﷼|Iranian rial
+IQ|Iraq|IQD|ع.د|Iraqi dinar
+IE|Ireland|EUR|€|Euro
+IL|Israel|ILS|₪|Israeli new shekel
+IT|Italy|EUR|€|Euro
+JM|Jamaica|JMD|J$|Jamaican dollar
+JP|Japan|JPY|¥|Japanese yen
+JO|Jordan|JOD|JD|Jordanian dinar
+KZ|Kazakhstan|KZT|₸|Kazakhstani tenge
+KE|Kenya|KES|KSh|Kenyan shilling
+KI|Kiribati|AUD|A$|Australian dollar
+XK|Kosovo|EUR|€|Euro
+KW|Kuwait|KWD|KD|Kuwaiti dinar
+KG|Kyrgyzstan|KGS|с|Kyrgyzstani som
+LA|Laos|LAK|₭|Lao kip
+LV|Latvia|EUR|€|Euro
+LB|Lebanon|LBP|L£|Lebanese pound
+LS|Lesotho|LSL|L|Lesotho loti
+LR|Liberia|LRD|L$|Liberian dollar
+LY|Libya|LYD|LD|Libyan dinar
+LI|Liechtenstein|CHF|CHF|Swiss franc
+LT|Lithuania|EUR|€|Euro
+LU|Luxembourg|EUR|€|Euro
+MO|Macau|MOP|MOP$|Macanese pataca
+MG|Madagascar|MGA|Ar|Malagasy ariary
+MW|Malawi|MWK|MK|Malawian kwacha
+MY|Malaysia|MYR|RM|Malaysian ringgit
+MV|Maldives|MVR|Rf|Maldivian rufiyaa
+ML|Mali|XOF|CFA|West African CFA franc
+MT|Malta|EUR|€|Euro
+MH|Marshall Islands|USD|$|US dollar
+MR|Mauritania|MRU|UM|Mauritanian ouguiya
+MU|Mauritius|MUR|Rs|Mauritian rupee
+MX|Mexico|MXN|MX$|Mexican peso
+FM|Micronesia|USD|$|US dollar
+MD|Moldova|MDL|L|Moldovan leu
+MC|Monaco|EUR|€|Euro
+MN|Mongolia|MNT|₮|Mongolian tögrög
+ME|Montenegro|EUR|€|Euro
+MA|Morocco|MAD|DH|Moroccan dirham
+MZ|Mozambique|MZN|MT|Mozambican metical
+MM|Myanmar|MMK|K|Myanmar kyat
+NA|Namibia|NAD|N$|Namibian dollar
+NR|Nauru|AUD|A$|Australian dollar
+NP|Nepal|NPR|Rs|Nepalese rupee
+NL|Netherlands|EUR|€|Euro
+NZ|New Zealand|NZD|NZ$|New Zealand dollar
+NI|Nicaragua|NIO|C$|Nicaraguan córdoba
+NE|Niger|XOF|CFA|West African CFA franc
+NG|Nigeria|NGN|₦|Nigerian naira
+KP|North Korea|KPW|₩|North Korean won
+MK|North Macedonia|MKD|ден|Macedonian denar
+NO|Norway|NOK|kr|Norwegian krone
+OM|Oman|OMR|ر.ع.|Omani rial
+PK|Pakistan|PKR|Rs|Pakistani rupee
+PW|Palau|USD|$|US dollar
+PS|Palestine|ILS|₪|Israeli new shekel
+PA|Panama|PAB|B/.|Panamanian balboa
+PG|Papua New Guinea|PGK|K|Papua New Guinean kina
+PY|Paraguay|PYG|₲|Paraguayan guaraní
+PE|Peru|PEN|S/|Peruvian sol
+PH|Philippines|PHP|₱|Philippine peso
+PL|Poland|PLN|zł|Polish złoty
+PT|Portugal|EUR|€|Euro
+QA|Qatar|QAR|QR|Qatari riyal
+RO|Romania|RON|lei|Romanian leu
+RU|Russia|RUB|₽|Russian ruble
+RW|Rwanda|RWF|FRw|Rwandan franc
+KN|Saint Kitts and Nevis|XCD|EC$|East Caribbean dollar
+LC|Saint Lucia|XCD|EC$|East Caribbean dollar
+VC|Saint Vincent and the Grenadines|XCD|EC$|East Caribbean dollar
+WS|Samoa|WST|WS$|Samoan tālā
+SM|San Marino|EUR|€|Euro
+ST|São Tomé and Príncipe|STN|Db|São Tomé dobra
+SA|Saudi Arabia|SAR|﷼|Saudi riyal
+SN|Senegal|XOF|CFA|West African CFA franc
+RS|Serbia|RSD|дин|Serbian dinar
+SC|Seychelles|SCR|SR|Seychellois rupee
+SL|Sierra Leone|SLE|Le|Sierra Leonean leone
+SG|Singapore|SGD|S$|Singapore dollar
+SK|Slovakia|EUR|€|Euro
+SI|Slovenia|EUR|€|Euro
+SB|Solomon Islands|SBD|SI$|Solomon Islands dollar
+SO|Somalia|SOS|Sh|Somali shilling
+ZA|South Africa|ZAR|R|South African rand
+KR|South Korea|KRW|₩|South Korean won
+SS|South Sudan|SSP|£|South Sudanese pound
+ES|Spain|EUR|€|Euro
+LK|Sri Lanka|LKR|Rs|Sri Lankan rupee
+SD|Sudan|SDG|ج.س.|Sudanese pound
+SR|Suriname|SRD|$|Surinamese dollar
+SE|Sweden|SEK|kr|Swedish krona
+CH|Switzerland|CHF|CHF|Swiss franc
+SY|Syria|SYP|£S|Syrian pound
+TW|Taiwan|TWD|NT$|New Taiwan dollar
+TJ|Tajikistan|TJS|SM|Tajikistani somoni
+TZ|Tanzania|TZS|TSh|Tanzanian shilling
+TH|Thailand|THB|฿|Thai baht
+TL|Timor-Leste|USD|$|US dollar
+TG|Togo|XOF|CFA|West African CFA franc
+TO|Tonga|TOP|T$|Tongan paʻanga
+TT|Trinidad and Tobago|TTD|TT$|Trinidad and Tobago dollar
+TN|Tunisia|TND|DT|Tunisian dinar
+TR|Türkiye|TRY|₺|Turkish lira
+TM|Turkmenistan|TMT|m|Turkmenistan manat
+TV|Tuvalu|AUD|A$|Australian dollar
+UG|Uganda|UGX|USh|Ugandan shilling
+UA|Ukraine|UAH|₴|Ukrainian hryvnia
+AE|United Arab Emirates|AED|د.إ|UAE dirham
+GB|United Kingdom|GBP|£|British pound
+US|United States|USD|$|US dollar
+UY|Uruguay|UYU|$U|Uruguayan peso
+UZ|Uzbekistan|UZS|soʻm|Uzbekistani soʻm
+VU|Vanuatu|VUV|VT|Vanuatu vatu
+VA|Vatican City|EUR|€|Euro
+VE|Venezuela|VES|Bs.S|Venezuelan bolívar
+VN|Vietnam|VND|₫|Vietnamese dong
+YE|Yemen|YER|﷼|Yemeni rial
+ZM|Zambia|ZMW|ZK|Zambian kwacha
+ZW|Zimbabwe|ZWL|Z$|Zimbabwean dollar`.split('\n').map(l=>{const[i,n,c,s,m]=l.split('|');return{i,n,c,s,m}});
+const $=id=>document.getElementById(id),flag=i=>String.fromCodePoint(...[...i].map(c=>127397+c.charCodeAt())),by=i=>D.find(d=>d.i===i);
+const ls={g(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let R=null,T=null,mode='load',err='',S=ls.g('acl_s',{f:'IN',t:'JP',a:'1000'}),fav=ls.g('acl_f',[]),hist=ls.g('acl_h',[]),ht;
+const cache=ls.g('acl_r',null);if(cache){R=cache.R;T=cache.t;mode='cache'}
+const nf=n=>new Intl.NumberFormat(undefined,{maximumFractionDigits:n<1?8:4}).format(n);
+async function load(){
+  let ok=false;err='';
+  try{const r=await fetch('https://open.er-api.com/v6/latest/USD',{cache:'no-store'});const j=await r.json();
+    if(j.result!=='success'||!j.rates)throw 0;R=j.rates;T=new Date(j.time_last_update_unix*1000).toISOString();ok=true}
+  catch(e){try{const r=await fetch('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json',{cache:'no-store'});const j=await r.json();
+    R={};for(const k in j.usd)R[k.toUpperCase()]=j.usd[k];T=new Date(j.date).toISOString();ok=true}catch(e2){}}
+  if(ok){mode='live';ls.s('acl_r',{R,t:T})}
+  else{err=R?'Live rates unavailable. Showing cached rates.':'Live exchange rates are unavailable. Check your internet connection.';mode=R?'cache':'error'}
+  render()}
+function rate(a,b){const x=R&&R[by(a).c],y=R&&R[by(b).c];return x&&y?y/x:null}
+function render(){
+  const st=$('st');st.className='pill '+({live:'live',cache:'cache',error:'err',load:'load'}[mode]);st.textContent={live:'● LIVE',cache:'CACHED',error:'ERROR',load:'LOADING'}[mode];
+  const F=by(S.f),To=by(S.t);
+  $('fb').innerHTML=`<span class=f>${flag(F.i)}</span><span><b>${F.c} ${F.s}</b><small>${F.n} · ${F.m}</small></span>`;
+  $('tb').innerHTML=`<span class=f>${flag(To.i)}</span><span><b>${To.c} ${To.s}</b><small>${To.n} · ${To.m}</small></span>`;
+  $('ff').textContent=fav.includes(S.f)?'★':'☆';$('tf').textContent=fav.includes(S.t)?'★':'☆';
+  $('amt').value=S.a;$('er').textContent=err;
+  const a=parseFloat(S.a),r=rate(S.f,S.t);
+  if(r===null||isNaN(a)){$('out').textContent='—';$('rl').textContent=R?(r===null?'Rate unavailable for this pair':(S.a===''?'Enter an amount':'Enter a valid amount')):'No rates available';$('up').textContent=T?'Rates date: '+new Date(T).toLocaleString():''}
+  else{$('out').textContent=`${To.s} ${nf(a*r)} ${To.c}`;$('rl').textContent=`1 ${F.c} = ${nf(r)} ${To.c}`;
+    $('up').textContent=(mode==='live'?'LIVE · ':'CACHED · ')+'Source updated: '+new Date(T).toLocaleString()}
+  let cmpL=fav.map(by).filter(d=>d.c!==F.c);if(!cmpL.length)cmpL=['US','GB','DE','JP','CN','AE','AU','CA'].map(by).filter(d=>d.c!==F.c);
+  cmpL=cmpL.filter((d,i,a)=>a.findIndex(x=>x.c===d.c)===i);
+  $('cmp').innerHTML=(!isNaN(a)&&R?cmpL.map(d=>{const x=rate(S.f,d.i);return x?`<div class=li><span>${flag(d.i)} ${d.c} · ${d.n}</span><span>${d.s} ${nf(a*x)}</span></div>`:''}).join(''):'')||'<small>—</small>';
+  $('fv').innerHTML=fav.length?fav.map(i=>{const d=by(i);return`<div class=li><span>${flag(i)} ${d.c} · ${d.n}</span><span><button data-u="${i}">Use</button></span></div>`}).join(''):'<small>Tap ☆ to save currencies.</small>';
+  $('hs').innerHTML=hist.length?hist.map(h=>`<div class=li><span>${h.l}</span><span>${h.r}</span></div>`).join(''):'<small>No conversions yet.</small>';
+  ls.s('acl_s',S);clearTimeout(ht);ht=setTimeout(()=>{if(r!==null&&a>0){const l=`${nf(a)} ${F.c} → ${To.c}`;if(!hist[0]||hist[0].l!==l){hist.unshift({l,r:`${nf(a*r)} ${To.c}`});hist=hist.slice(0,20);ls.s('acl_h',hist);$('hs').innerHTML=hist.map(h=>`<div class=li><span>${h.l}</span><span>${h.r}</span></div>`).join('')}}},1500)}
+function pick(cb){const m=$('m'),q=$('q');m.hidden=false;q.value='';q.focus();
+  const draw=()=>{const s=q.value.toLowerCase().trim(),l=[...D].filter(d=>!s||(d.n+d.c+d.m+d.s).toLowerCase().includes(s)).sort((a,b)=>fav.includes(b.i)-fav.includes(a.i));
+    $('ml').innerHTML=l.map(d=>`<div class=it data-i="${d.i}"><span class=f>${flag(d.i)}</span><div><b>${d.n}</b><br><small>${d.m} (${d.c}) ${d.s}${R&&!R[d.c]?' · no rate':''}</small></div>${fav.includes(d.i)?'★':''}</div>`).join('')||'<small>No match</small>'};
+  q.oninput=draw;draw();$('ml').onclick=e=>{const it=e.target.closest('.it');if(it){m.hidden=true;cb(it.dataset.i)}};m.onclick=e=>{if(e.target===m)m.hidden=true}}
+$('fb').onclick=()=>pick(i=>{S.f=i;render()});$('tb').onclick=()=>pick(i=>{S.t=i;render()});
+$('sw').onclick=()=>{[S.f,S.t]=[S.t,S.f];render()};
+$('amt').oninput=e=>{S.a=e.target.value.replace(/[^0-9.]/g,'').replace(/^(\d*\.\d*)\./,'$1');render();$('amt').value=S.a};
+$('cl').onclick=()=>{S.a='';render();$('amt').focus()};$('ch').onclick=()=>{hist=[];ls.s('acl_h',hist);render()};
+const tg=k=>{fav=fav.includes(S[k])?fav.filter(x=>x!==S[k]):[...fav,S[k]];ls.s('acl_f',fav);render()};$('ff').onclick=()=>tg('f');$('tf').onclick=()=>tg('t');
+$('fv').onclick=e=>{const i=e.target.dataset.u;if(i){S.t=i;render();scrollTo({top:0,behavior:'smooth'})}};
+$('cp').onclick=async()=>{const t=`${$('rl').textContent} | ${$('out').textContent}`;try{await navigator.clipboard.writeText(t)}catch(e){const x=document.createElement('textarea');x.value=t;document.body.append(x);x.select();document.execCommand('copy');x.remove()}$('cp').textContent='✓ Copied';setTimeout(()=>$('cp').textContent='📋 Copy',1200)};
+$('qa').innerHTML=[1,10,100,500,1000,5000,10000].map(n=>`<button data-n="${n}">${n}</button>`).join('');$('qa').onclick=e=>{if(e.target.dataset.n){S.a=e.target.dataset.n;render()}};
+const th=ls.g('acl_t',matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.t=th;
+$('th').onclick=()=>{const n=document.documentElement.dataset.t==='dark'?'light':'dark';document.documentElement.dataset.t=n;ls.s('acl_t',n)};
+render();load();setInterval(load,60000);
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>

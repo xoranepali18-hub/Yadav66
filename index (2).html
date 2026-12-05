@@ -1,0 +1,844 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>WORLD CURRENCY LIVE</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-512.png"><meta name="theme-color" content="#5b5bf0"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#f3f5fb;--card:#fff;--tx:#14182b;--mu:#6b7390;--bd:#e3e7f3;--ac:#5b5bf0;--ac2:#18b5d6;--ok:#12a150;--wa:#d98a00;--er:#d6334a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-t=dark]{--bg:#0c0f1d;--card:#161a2e;--tx:#eef1ff;--mu:#9099bb;--bd:#262b47}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;transition:background .3s}
+.w{max-width:560px;margin:0 auto;padding:14px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+h1{font-size:19px;margin:0;letter-spacing:.5px;background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.pill{font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;color:#fff}
+.live{background:var(--ok)}.cache{background:var(--wa)}.err{background:var(--er)}.load{background:var(--mu)}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);border-radius:12px;padding:8px 12px;transition:transform .15s,background .2s}
+button:active{transform:scale(.96)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:0 6px 24px rgba(40,40,120,.07);animation:in .4s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#amt{width:100%;font-size:34px;font-weight:700;border:0;border-bottom:2px solid var(--bd);background:transparent;color:var(--tx);padding:6px 0;outline:0}
+#amt:focus{border-color:var(--ac)}
+.q{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.q button{padding:5px 10px;font-size:13px}
+.row{display:flex;align-items:center;gap:8px;margin:8px 0}
+.sel{flex:1;display:flex;align-items:center;gap:10px;text-align:left;padding:12px;min-width:0}
+.sel .f{font-size:26px}.sel b{display:block}.sel small{color:var(--mu);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sw{text-align:center;margin:-2px 0}.sw button{border-radius:99px;font-size:20px;padding:6px 14px}
+.res{margin-top:12px;padding:16px;border-radius:16px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff}
+.res .big{font-size:30px;font-weight:800;word-break:break-all}.res small{opacity:.9}
+.act{display:flex;gap:8px;margin-top:10px}.act button{flex:1}
+h2{font-size:15px;margin:0 0 10px;color:var(--mu);text-transform:uppercase;letter-spacing:.6px}
+.li{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--bd);font-size:14px}.li:last-child{border:0}
+.li span:last-child{font-weight:700;text-align:right}
+.msg{color:var(--er);font-size:14px;margin:8px 0}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;z-index:9}.modal[hidden]{display:none}
+.sheet{background:var(--card);width:100%;max-width:560px;max-height:82vh;border-radius:22px 22px 0 0;padding:14px;display:flex;flex-direction:column;animation:up .25s ease}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+#q{width:100%;padding:12px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:16px;margin-bottom:8px}
+#ml{overflow:auto}.it{display:flex;align-items:center;gap:10px;padding:10px 6px;border-bottom:1px solid var(--bd);cursor:pointer}.it:hover{background:var(--bg)}.it .f{font-size:24px}.it div{flex:1;min-width:0}.it small{color:var(--mu)}
+.kp{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}.kp[hidden]{display:none}.cd{background:var(--bg);border:1px solid var(--bd);border-radius:14px;padding:10px 14px;margin:10px 0;text-align:right}.cd[hidden]{display:none}.cd small{display:block;min-height:20px;color:var(--mu);word-break:break-all}.cd b{display:block;font-size:34px;word-break:break-all}.kp button{padding:12px 0;font-size:16px;min-width:0}.kp .eq{background:var(--ac);color:#fff}select{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:8px;flex:1;min-width:0}#ch div{color:var(--mu);font-size:14px;cursor:pointer;word-break:break-all}.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;margin:8px 0}.cal button,.cal span{padding:8px 0;border-radius:10px;min-width:0}.cal button{border:0;background:transparent}.cal .td{background:var(--ac);color:#fff}.cal .sl{outline:2px solid var(--ac)}.mu{color:var(--mu);font-size:13px}.cal button small{font-size:10px;opacity:.75}.cal button{line-height:1.15}.dots{display:block;line-height:8px;min-height:8px}.dots i{font-style:normal;font-size:8px;opacity:1}.dots .r{color:#e5484d}.dots .a{color:#f5a524}.dots .b{color:#3b82f6}.td .dots i{color:#fff}.dd{margin-top:10px}.hl{padding:8px 10px;border-radius:10px;margin:6px 0;font-size:14px;background:var(--bg);border-left:4px solid #f5a524}.hl.hn{border-left-color:#e5484d}.hl small{color:var(--mu)}.tk{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:8px 10px;border-radius:10px;margin:6px 0;font-size:14px;background:var(--bg);border-left:4px solid #3b82f6}.tk button{padding:4px 8px}.dd input,.dd select{flex:1;min-width:0;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:10px}.lg2{font-size:12px;color:var(--mu);margin-top:8px}.ts{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:10px;right:10px;background:var(--ac);color:#fff;padding:12px 14px;border-radius:14px;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.3);font-weight:600}.ts[hidden]{display:none}.ts button{margin:8px 8px 0 0;background:#fff;color:#111;border:0;padding:8px 16px;font-weight:700}html,body{height:100%}body{overflow:hidden}.w{height:100%;display:flex;flex-direction:column;padding-bottom:0}header{flex:none}.tabs{display:flex;gap:6px;flex:none;margin-bottom:10px}.tabs button{flex:1;white-space:nowrap;padding:8px 4px;font-size:12.5px;min-width:0}.tabs .on{background:var(--ac);color:#fff;border-color:var(--ac)}.pgs{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -14px}.pgs::-webkit-scrollbar{display:none}.pg{flex:0 0 100%;min-width:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;padding:0 14px 28px;box-sizing:border-box}.dots .f{color:#a855f7}.hl.hf{border-left-color:#a855f7}.vr{margin-top:10px;font-size:13px}.vr summary{cursor:pointer;font-weight:700}.vr p{margin:6px 0;color:var(--mu)}#rtf{position:absolute;left:-9999px;top:0;width:1px;height:1px;opacity:0}.btnl{display:flex;align-items:center;justify-content:center;flex:1;border:1px solid var(--bd);background:var(--card);border-radius:12px;padding:8px 12px;cursor:pointer;text-align:center}.fi{display:flex;gap:10px;align-items:flex-start}.fi svg{flex:none;width:64px;height:64px;border-radius:14px;background:var(--card)}.fi b{display:block}.fi small{color:var(--mu);display:block;margin-top:2px;line-height:1.35}.clk{font-size:36px;font-weight:800;letter-spacing:.5px}.rgsel{width:100%;margin-top:8px;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:10px}.tabs button{padding:8px 2px;font-size:12px}</style></head><body><div class="w">
+<header><h1>WORLD CURRENCY LIVE</h1><div style="display:flex;gap:8px;align-items:center"><span id="st" class="pill load">LOADING</span><button id="th" aria-label="Theme">🌓</button></div></header>
+<nav class="tabs" id="tabs"><button data-p="0" class="on">💱 Rates</button><button data-p="1">🧮 Calc</button><button data-p="2">🇳🇵 नेपाली</button><button data-p="3">📅 English</button><button data-p="4">🌍 Time</button></nav>
+<div class="pgs" id="pgs">
+<section class="pg">
+<div class="card">
+<input id="amt" inputmode="decimal" placeholder="Amount" aria-label="Amount">
+<div class="q" id="qa"></div>
+<div class="row"><button class="sel" id="fb"></button><button id="ff" aria-label="Favorite from">☆</button></div>
+<div class="sw"><button id="sw" aria-label="Swap">⇅</button></div>
+<div class="row"><button class="sel" id="tb"></button><button id="tf" aria-label="Favorite to">☆</button></div>
+<div class="res"><small id="rl">—</small><div class="big" id="out">—</div><small id="up">—</small></div>
+<div id="er" class="msg"></div>
+<div class="act"><button id="cp">📋 Copy</button><button id="cl">✕ Clear</button></div><div class="act"><select id="lg" aria-label="Language"></select><button id="mic">🎤 Speak</button><button id="spk" aria-label="Listen">🔊</button></div>
+</div>
+<div class="card"><h2>Compare</h2><div id="cmp"></div></div>
+<div class="card"><h2>★ Favorites</h2><div id="fv"></div></div>
+<div class="card"><h2>History</h2><div id="hs"></div><div class="act"><button id="ch">Clear history</button></div></div>
+</section>
+<section class="pg"><div class="card"><h2>🧮 Calculator</h2><div class="cd" id="cd"><div id="chl"></div><small id="ce"></small><b id="cr">0</b></div><div class="kp" id="kp"></div><div class="lg2">= दबाने पर नतीजा Rates पेज के amount में चला जाता है।</div></div></section>
+<section class="pg"><div class="card"><h2>🇳🇵 विक्रम संवत् पात्रो</h2><div id="cal"></div></div></section>
+<section class="pg"><div class="card"><h2>📅 English Calendar</h2><div id="cal2"></div></div></section>
+<section class="pg"><div class="card"><h2>🌍 Region · Time</h2><div id="rg"></div></div></section>
+</div>
+<input type="file" id="rtf" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.opus,.flac,.amr,.3gp">
+</div>
+
+<div class="modal" id="m" hidden><div class="sheet"><input id="q" placeholder="Search any country, currency or code" autocomplete="off"><div id="ml"></div></div></div>
+<div class="ts" id="ts" hidden></div>
+<script>
+const D=`AF|Afghanistan|AFN|؋|Afghan afghani
+AL|Albania|ALL|L|Albanian lek
+DZ|Algeria|DZD|دج|Algerian dinar
+AD|Andorra|EUR|€|Euro
+AO|Angola|AOA|Kz|Angolan kwanza
+AG|Antigua and Barbuda|XCD|EC$|East Caribbean dollar
+AR|Argentina|ARS|$|Argentine peso
+AM|Armenia|AMD|֏|Armenian dram
+AU|Australia|AUD|A$|Australian dollar
+AT|Austria|EUR|€|Euro
+AZ|Azerbaijan|AZN|₼|Azerbaijani manat
+BS|Bahamas|BSD|B$|Bahamian dollar
+BH|Bahrain|BHD|BD|Bahraini dinar
+BD|Bangladesh|BDT|৳|Bangladeshi taka
+BB|Barbados|BBD|Bds$|Barbadian dollar
+BY|Belarus|BYN|Br|Belarusian ruble
+BE|Belgium|EUR|€|Euro
+BZ|Belize|BZD|BZ$|Belize dollar
+BJ|Benin|XOF|CFA|West African CFA franc
+BT|Bhutan|BTN|Nu.|Bhutanese ngultrum
+BO|Bolivia|BOB|Bs.|Bolivian boliviano
+BA|Bosnia and Herzegovina|BAM|KM|Bosnia convertible mark
+BW|Botswana|BWP|P|Botswana pula
+BR|Brazil|BRL|R$|Brazilian real
+BN|Brunei|BND|B$|Brunei dollar
+BG|Bulgaria|BGN|лв|Bulgarian lev
+BF|Burkina Faso|XOF|CFA|West African CFA franc
+BI|Burundi|BIF|FBu|Burundian franc
+KH|Cambodia|KHR|៛|Cambodian riel
+CM|Cameroon|XAF|FCFA|Central African CFA franc
+CA|Canada|CAD|C$|Canadian dollar
+CV|Cape Verde|CVE|$|Cape Verdean escudo
+CF|Central African Republic|XAF|FCFA|Central African CFA franc
+TD|Chad|XAF|FCFA|Central African CFA franc
+CL|Chile|CLP|$|Chilean peso
+CN|China|CNY|¥|Chinese yuan
+CO|Colombia|COP|$|Colombian peso
+KM|Comoros|KMF|CF|Comorian franc
+CG|Congo (Republic)|XAF|FCFA|Central African CFA franc
+CD|Congo (DR)|CDF|FC|Congolese franc
+CR|Costa Rica|CRC|₡|Costa Rican colón
+CI|Côte d'Ivoire|XOF|CFA|West African CFA franc
+HR|Croatia|EUR|€|Euro
+CU|Cuba|CUP|₱|Cuban peso
+CY|Cyprus|EUR|€|Euro
+CZ|Czechia|CZK|Kč|Czech koruna
+DK|Denmark|DKK|kr|Danish krone
+DJ|Djibouti|DJF|Fdj|Djiboutian franc
+DM|Dominica|XCD|EC$|East Caribbean dollar
+DO|Dominican Republic|DOP|RD$|Dominican peso
+EC|Ecuador|USD|$|US dollar
+EG|Egypt|EGP|E£|Egyptian pound
+SV|El Salvador|USD|$|US dollar
+GQ|Equatorial Guinea|XAF|FCFA|Central African CFA franc
+ER|Eritrea|ERN|Nfk|Eritrean nakfa
+EE|Estonia|EUR|€|Euro
+SZ|Eswatini|SZL|E|Swazi lilangeni
+ET|Ethiopia|ETB|Br|Ethiopian birr
+FJ|Fiji|FJD|FJ$|Fijian dollar
+FI|Finland|EUR|€|Euro
+FR|France|EUR|€|Euro
+GA|Gabon|XAF|FCFA|Central African CFA franc
+GM|Gambia|GMD|D|Gambian dalasi
+GE|Georgia|GEL|₾|Georgian lari
+DE|Germany|EUR|€|Euro
+GH|Ghana|GHS|GH₵|Ghanaian cedi
+GR|Greece|EUR|€|Euro
+GD|Grenada|XCD|EC$|East Caribbean dollar
+GT|Guatemala|GTQ|Q|Guatemalan quetzal
+GN|Guinea|GNF|FG|Guinean franc
+GW|Guinea-Bissau|XOF|CFA|West African CFA franc
+GY|Guyana|GYD|G$|Guyanese dollar
+HT|Haiti|HTG|G|Haitian gourde
+HN|Honduras|HNL|L|Honduran lempira
+HK|Hong Kong|HKD|HK$|Hong Kong dollar
+HU|Hungary|HUF|Ft|Hungarian forint
+IS|Iceland|ISK|kr|Icelandic króna
+IN|India|INR|₹|Indian rupee
+ID|Indonesia|IDR|Rp|Indonesian rupiah
+IR|Iran|IRR|﷼|Iranian rial
+IQ|Iraq|IQD|ع.د|Iraqi dinar
+IE|Ireland|EUR|€|Euro
+IL|Israel|ILS|₪|Israeli new shekel
+IT|Italy|EUR|€|Euro
+JM|Jamaica|JMD|J$|Jamaican dollar
+JP|Japan|JPY|¥|Japanese yen
+JO|Jordan|JOD|JD|Jordanian dinar
+KZ|Kazakhstan|KZT|₸|Kazakhstani tenge
+KE|Kenya|KES|KSh|Kenyan shilling
+KI|Kiribati|AUD|A$|Australian dollar
+XK|Kosovo|EUR|€|Euro
+KW|Kuwait|KWD|KD|Kuwaiti dinar
+KG|Kyrgyzstan|KGS|с|Kyrgyzstani som
+LA|Laos|LAK|₭|Lao kip
+LV|Latvia|EUR|€|Euro
+LB|Lebanon|LBP|L£|Lebanese pound
+LS|Lesotho|LSL|L|Lesotho loti
+LR|Liberia|LRD|L$|Liberian dollar
+LY|Libya|LYD|LD|Libyan dinar
+LI|Liechtenstein|CHF|CHF|Swiss franc
+LT|Lithuania|EUR|€|Euro
+LU|Luxembourg|EUR|€|Euro
+MO|Macau|MOP|MOP$|Macanese pataca
+MG|Madagascar|MGA|Ar|Malagasy ariary
+MW|Malawi|MWK|MK|Malawian kwacha
+MY|Malaysia|MYR|RM|Malaysian ringgit
+MV|Maldives|MVR|Rf|Maldivian rufiyaa
+ML|Mali|XOF|CFA|West African CFA franc
+MT|Malta|EUR|€|Euro
+MH|Marshall Islands|USD|$|US dollar
+MR|Mauritania|MRU|UM|Mauritanian ouguiya
+MU|Mauritius|MUR|Rs|Mauritian rupee
+MX|Mexico|MXN|MX$|Mexican peso
+FM|Micronesia|USD|$|US dollar
+MD|Moldova|MDL|L|Moldovan leu
+MC|Monaco|EUR|€|Euro
+MN|Mongolia|MNT|₮|Mongolian tögrög
+ME|Montenegro|EUR|€|Euro
+MA|Morocco|MAD|DH|Moroccan dirham
+MZ|Mozambique|MZN|MT|Mozambican metical
+MM|Myanmar|MMK|K|Myanmar kyat
+NA|Namibia|NAD|N$|Namibian dollar
+NR|Nauru|AUD|A$|Australian dollar
+NP|Nepal|NPR|Rs|Nepalese rupee
+NL|Netherlands|EUR|€|Euro
+NZ|New Zealand|NZD|NZ$|New Zealand dollar
+NI|Nicaragua|NIO|C$|Nicaraguan córdoba
+NE|Niger|XOF|CFA|West African CFA franc
+NG|Nigeria|NGN|₦|Nigerian naira
+KP|North Korea|KPW|₩|North Korean won
+MK|North Macedonia|MKD|ден|Macedonian denar
+NO|Norway|NOK|kr|Norwegian krone
+OM|Oman|OMR|ر.ع.|Omani rial
+PK|Pakistan|PKR|Rs|Pakistani rupee
+PW|Palau|USD|$|US dollar
+PS|Palestine|ILS|₪|Israeli new shekel
+PA|Panama|PAB|B/.|Panamanian balboa
+PG|Papua New Guinea|PGK|K|Papua New Guinean kina
+PY|Paraguay|PYG|₲|Paraguayan guaraní
+PE|Peru|PEN|S/|Peruvian sol
+PH|Philippines|PHP|₱|Philippine peso
+PL|Poland|PLN|zł|Polish złoty
+PT|Portugal|EUR|€|Euro
+QA|Qatar|QAR|QR|Qatari riyal
+RO|Romania|RON|lei|Romanian leu
+RU|Russia|RUB|₽|Russian ruble
+RW|Rwanda|RWF|FRw|Rwandan franc
+KN|Saint Kitts and Nevis|XCD|EC$|East Caribbean dollar
+LC|Saint Lucia|XCD|EC$|East Caribbean dollar
+VC|Saint Vincent and the Grenadines|XCD|EC$|East Caribbean dollar
+WS|Samoa|WST|WS$|Samoan tālā
+SM|San Marino|EUR|€|Euro
+ST|São Tomé and Príncipe|STN|Db|São Tomé dobra
+SA|Saudi Arabia|SAR|﷼|Saudi riyal
+SN|Senegal|XOF|CFA|West African CFA franc
+RS|Serbia|RSD|дин|Serbian dinar
+SC|Seychelles|SCR|SR|Seychellois rupee
+SL|Sierra Leone|SLE|Le|Sierra Leonean leone
+SG|Singapore|SGD|S$|Singapore dollar
+SK|Slovakia|EUR|€|Euro
+SI|Slovenia|EUR|€|Euro
+SB|Solomon Islands|SBD|SI$|Solomon Islands dollar
+SO|Somalia|SOS|Sh|Somali shilling
+ZA|South Africa|ZAR|R|South African rand
+KR|South Korea|KRW|₩|South Korean won
+SS|South Sudan|SSP|£|South Sudanese pound
+ES|Spain|EUR|€|Euro
+LK|Sri Lanka|LKR|Rs|Sri Lankan rupee
+SD|Sudan|SDG|ج.س.|Sudanese pound
+SR|Suriname|SRD|$|Surinamese dollar
+SE|Sweden|SEK|kr|Swedish krona
+CH|Switzerland|CHF|CHF|Swiss franc
+SY|Syria|SYP|£S|Syrian pound
+TW|Taiwan|TWD|NT$|New Taiwan dollar
+TJ|Tajikistan|TJS|SM|Tajikistani somoni
+TZ|Tanzania|TZS|TSh|Tanzanian shilling
+TH|Thailand|THB|฿|Thai baht
+TL|Timor-Leste|USD|$|US dollar
+TG|Togo|XOF|CFA|West African CFA franc
+TO|Tonga|TOP|T$|Tongan paʻanga
+TT|Trinidad and Tobago|TTD|TT$|Trinidad and Tobago dollar
+TN|Tunisia|TND|DT|Tunisian dinar
+TR|Türkiye|TRY|₺|Turkish lira
+TM|Turkmenistan|TMT|m|Turkmenistan manat
+TV|Tuvalu|AUD|A$|Australian dollar
+UG|Uganda|UGX|USh|Ugandan shilling
+UA|Ukraine|UAH|₴|Ukrainian hryvnia
+AE|United Arab Emirates|AED|د.إ|UAE dirham
+GB|United Kingdom|GBP|£|British pound
+US|United States|USD|$|US dollar
+UY|Uruguay|UYU|$U|Uruguayan peso
+UZ|Uzbekistan|UZS|soʻm|Uzbekistani soʻm
+VU|Vanuatu|VUV|VT|Vanuatu vatu
+VA|Vatican City|EUR|€|Euro
+VE|Venezuela|VES|Bs.S|Venezuelan bolívar
+VN|Vietnam|VND|₫|Vietnamese dong
+YE|Yemen|YER|﷼|Yemeni rial
+ZM|Zambia|ZMW|ZK|Zambian kwacha
+ZW|Zimbabwe|ZWL|Z$|Zimbabwean dollar`.split('\n').map(l=>{const[i,n,c,s,m]=l.split('|');return{i,n,c,s,m}});
+const $=id=>document.getElementById(id),flag=i=>String.fromCodePoint(...[...i].map(c=>127397+c.charCodeAt())),by=i=>D.find(d=>d.i===i);
+const ls={g(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let R=null,T=null,mode='load',err='',S=ls.g('acl_s',{f:'IN',t:'JP',a:'1000'}),fav=ls.g('acl_f',[]),hist=ls.g('acl_h',[]),ht;
+const cache=ls.g('acl_r',null);if(cache){R=cache.R;T=cache.t;mode='cache'}
+const nf=n=>new Intl.NumberFormat(undefined,{maximumFractionDigits:n<1?8:4}).format(n);
+async function load(){
+  let ok=false;err='';
+  try{const r=await fetch('https://open.er-api.com/v6/latest/USD',{cache:'no-store'});const j=await r.json();
+    if(j.result!=='success'||!j.rates)throw 0;R=j.rates;T=new Date(j.time_last_update_unix*1000).toISOString();ok=true}
+  catch(e){try{const r=await fetch('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json',{cache:'no-store'});const j=await r.json();
+    R={};for(const k in j.usd)R[k.toUpperCase()]=j.usd[k];T=new Date(j.date).toISOString();ok=true}catch(e2){}}
+  if(ok){mode='live';ls.s('acl_r',{R,t:T})}
+  else{err=R?'Live rates unavailable. Showing cached rates.':'Live exchange rates are unavailable. Check your internet connection.';mode=R?'cache':'error'}
+  render()}
+function rate(a,b){const x=R&&R[by(a).c],y=R&&R[by(b).c];return x&&y?y/x:null}
+function render(){
+  const st=$('st');st.className='pill '+({live:'live',cache:'cache',error:'err',load:'load'}[mode]);st.textContent={live:'● LIVE',cache:'CACHED',error:'ERROR',load:'LOADING'}[mode];
+  const F=by(S.f),To=by(S.t);
+  $('fb').innerHTML=`<span class=f>${flag(F.i)}</span><span><b>${F.c} ${F.s}</b><small>${F.n} · ${F.m}</small></span>`;
+  $('tb').innerHTML=`<span class=f>${flag(To.i)}</span><span><b>${To.c} ${To.s}</b><small>${To.n} · ${To.m}</small></span>`;
+  $('ff').textContent=fav.includes(S.f)?'★':'☆';$('tf').textContent=fav.includes(S.t)?'★':'☆';
+  $('amt').value=S.a;$('er').textContent=err;
+  const a=parseFloat(S.a),r=rate(S.f,S.t);
+  if(r===null||isNaN(a)){$('out').textContent='—';$('rl').textContent=R?(r===null?'Rate unavailable for this pair':(S.a===''?'Enter an amount':'Enter a valid amount')):'No rates available';$('up').textContent=T?'Rates date: '+new Date(T).toLocaleString():''}
+  else{$('out').textContent=`${To.s} ${nf(a*r)} ${To.c}`;$('rl').textContent=`1 ${F.c} = ${nf(r)} ${To.c}`;
+    $('up').textContent=(mode==='live'?'LIVE · ':'CACHED · ')+'Source updated: '+new Date(T).toLocaleString()}
+  let cmpL=fav.map(by).filter(d=>d.c!==F.c);if(!cmpL.length)cmpL=['US','GB','DE','JP','CN','AE','AU','CA'].map(by).filter(d=>d.c!==F.c);
+  cmpL=cmpL.filter((d,i,a)=>a.findIndex(x=>x.c===d.c)===i);
+  $('cmp').innerHTML=(!isNaN(a)&&R?cmpL.map(d=>{const x=rate(S.f,d.i);return x?`<div class=li><span>${flag(d.i)} ${d.c} · ${d.n}</span><span>${d.s} ${nf(a*x)}</span></div>`:''}).join(''):'')||'<small>—</small>';
+  $('fv').innerHTML=fav.length?fav.map(i=>{const d=by(i);return`<div class=li><span>${flag(i)} ${d.c} · ${d.n}</span><span><button data-u="${i}">Use</button></span></div>`}).join(''):'<small>Tap ☆ to save currencies.</small>';
+  $('hs').innerHTML=hist.length?hist.map(h=>`<div class=li><span>${h.l}</span><span>${h.r}</span></div>`).join(''):'<small>No conversions yet.</small>';
+  ls.s('acl_s',S);clearTimeout(ht);ht=setTimeout(()=>{if(r!==null&&a>0){const l=`${nf(a)} ${F.c} → ${To.c}`;if(!hist[0]||hist[0].l!==l){hist.unshift({l,r:`${nf(a*r)} ${To.c}`});hist=hist.slice(0,20);ls.s('acl_h',hist);$('hs').innerHTML=hist.map(h=>`<div class=li><span>${h.l}</span><span>${h.r}</span></div>`).join('')}}},1500)}
+function pick(cb){const m=$('m'),q=$('q');m.hidden=false;q.value='';q.focus();
+  const draw=()=>{const s=q.value.toLowerCase().trim(),l=[...D].filter(d=>!s||(d.n+d.c+d.m+d.s).toLowerCase().includes(s)).sort((a,b)=>fav.includes(b.i)-fav.includes(a.i));
+    $('ml').innerHTML=l.map(d=>`<div class=it data-i="${d.i}"><span class=f>${flag(d.i)}</span><div><b>${d.n}</b><br><small>${d.m} (${d.c}) ${d.s}${R&&!R[d.c]?' · no rate':''}</small></div>${fav.includes(d.i)?'★':''}</div>`).join('')||'<small>No match</small>'};
+  q.oninput=draw;draw();$('ml').onclick=e=>{const it=e.target.closest('.it');if(it){m.hidden=true;cb(it.dataset.i)}};m.onclick=e=>{if(e.target===m)m.hidden=true}}
+$('fb').onclick=()=>pick(i=>{S.f=i;render()});$('tb').onclick=()=>pick(i=>{S.t=i;render()});
+$('sw').onclick=()=>{[S.f,S.t]=[S.t,S.f];render()};
+$('amt').oninput=e=>{S.a=e.target.value.replace(/,/g,'').replace(/[^0-9.]/g,'').replace(/^(\d*\.\d*)\./,'$1');render();$('amt').value=S.a};
+$('cl').onclick=()=>{S.a='';render();$('amt').focus()};$('ch').onclick=()=>{hist=[];ls.s('acl_h',hist);render()};
+const tg=k=>{fav=fav.includes(S[k])?fav.filter(x=>x!==S[k]):[...fav,S[k]];ls.s('acl_f',fav);render()};$('ff').onclick=()=>tg('f');$('tf').onclick=()=>tg('t');
+$('fv').onclick=e=>{const i=e.target.dataset.u;if(i){S.t=i;render();scrollTo({top:0,behavior:'smooth'})}};
+$('cp').onclick=async()=>{const t=`${$('rl').textContent} | ${$('out').textContent}`;try{await navigator.clipboard.writeText(t)}catch(e){const x=document.createElement('textarea');x.value=t;document.body.append(x);x.select();document.execCommand('copy');x.remove()}$('cp').textContent='✓ Copied';setTimeout(()=>$('cp').textContent='📋 Copy',1200)};
+$('qa').innerHTML=[1,10,100,500,1000,5000,10000].map(n=>`<button data-n="${n}">${n}</button>`).join('');$('qa').onclick=e=>{if(e.target.dataset.n){S.a=e.target.dataset.n;render()}};
+const th=ls.g('acl_t',matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.t=th;
+$('th').onclick=()=>{const n=document.documentElement.dataset.t==='dark'?'light':'dark';document.documentElement.dataset.t=n;ls.s('acl_t',n)};
+
+function val(s){s=String(s).replace(/[×xX]/g,'*').replace(/÷/g,'/').replace(/\s/g,'');if(!s||!/^[0-9.+\-*/]+$/.test(s))return NaN;let t=s.match(/\d*\.?\d+|\d+\.|[+\-*/]/g);if(!t||t.join('')!==s)return NaN;if(t[0]==='-'&&t.length>1)t.splice(0,2,'-'+t[1]);if(t.length%2===0)return NaN;
+ for(let i=0;i<t.length;i++){if(i%2?!/^[+\-*/]$/.test(t[i]):isNaN(+t[i]))return NaN}
+ let st=[+t[0]],op=[];for(let i=1;i<t.length;i+=2){const o=t[i],n=+t[i+1];if(o==='*')st[st.length-1]*=n;else if(o==='/'){if(n===0)return NaN;st[st.length-1]/=n}else{op.push(o);st.push(n)}}
+ return st.reduce((r,n,i)=>i?(op[i-1]==='+'?r+n:r-n):n)}
+let CE='',SECOND=false,DEG=true,LA='',FR=false,CH=ls.g('acl_ch',[]);
+const KEYS=[['2nd'],['deg'],['sin'],['cos'],['tan'],['pow','xʸ'],['lg'],['ln'],['(','('],[')',')'],['sqrt'],['AC','AC'],['⌫','⌫'],['%','%'],['÷','÷'],['fact','x!'],['7','7'],['8','8'],['9','9'],['×','×'],['inv','1/x'],['4','4'],['5','5'],['6','6'],['−','−'],['pi','π'],['1','1'],['2','2'],['3','3'],['+','+'],['ans','Ans'],['e','e'],['0','0'],['.','.'],['=','=']];
+const FN={sin:['sin(','asin('],cos:['cos(','acos('],tan:['tan(','atan('],lg:['lg(','10^('],ln:['ln(','e^('],sqrt:['√(','^2']};
+const LB=k=>({'2nd':SECOND?'1st':'2nd',deg:DEG?'deg':'rad',sin:SECOND?'sin⁻¹':'sin',cos:SECOND?'cos⁻¹':'cos',tan:SECOND?'tan⁻¹':'tan',lg:SECOND?'10ˣ':'lg',ln:SECOND?'eˣ':'ln',sqrt:SECOND?'x²':'√x'}[k]);
+function drawKP(){$('kp').innerHTML=KEYS.map(([k,l])=>`<button data-k="${k}"${k==='='?' class="eq"':''}>${l||LB(k)}</button>`).join('')}
+const fa=n=>{if(!Number.isInteger(n)||n<0||n>170)return NaN;let r=1;for(let k=2;k<=n;k++)r*=k;return r};
+function sci(s){s=s.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/\s/g,'');const o=(s.match(/\(/g)||[]).length-(s.match(/\)/g)||[]).length;if(o<0)return NaN;s+=')'.repeat(o);
+ const t=s.match(/\d+\.?\d*|\.\d+|asin|acos|atan|sin|cos|tan|lg|ln|√|π|e|[()+\-*/^!%]/g);if(!t||t.join('')!==s)return NaN;
+ const isV=x=>/^([\d.]|π$|e$|\)$|!$|%$)/.test(x),isS=x=>/^([\d.]|π$|e$|\($|asin|acos|atan|sin|cos|tan|lg|ln|√)/.test(x),T=[];
+ t.forEach((x,i)=>{if(i&&isV(t[i-1])&&isS(x))T.push('*');T.push(x)});
+ let i=0,bad=false;const pk=()=>T[i],nx=()=>T[i++],rad=x=>DEG?x*Math.PI/180:x,dg=x=>DEG?x*180/Math.PI:x,
+ F={sin:v=>Math.sin(rad(v)),cos:v=>Math.cos(rad(v)),tan:v=>Math.tan(rad(v)),asin:v=>dg(Math.asin(v)),acos:v=>dg(Math.acos(v)),atan:v=>dg(Math.atan(v)),lg:Math.log10,ln:Math.log,'√':Math.sqrt};
+ const E=()=>{let v=Tm();while(pk()==='+'||pk()==='-'){const o=nx(),r=Tm();v=o==='+'?v+r:v-r}return v},
+ Tm=()=>{let v=Un();while(pk()==='*'||pk()==='/'){const o=nx(),r=Un();v=o==='*'?v*r:v/r}return v},
+ Un=()=>{if(pk()==='-'){nx();return -Un()}if(pk()==='+'){nx();return Un()}return Pw()},
+ Pw=()=>{const b=Po();if(pk()==='^'){nx();return Math.pow(b,Un())}return b},
+ Po=()=>{let v=Pr();while(pk()==='!'||pk()==='%'){v=nx()==='%'?v/100:fa(v)}return v},
+ Pr=()=>{const x=nx();if(x===undefined){bad=true;return NaN}if(x==='('){const v=E();if(nx()!==')')bad=true;return v}if(x==='π')return Math.PI;if(x==='e')return Math.E;if(/^[\d.]/.test(x))return parseFloat(x);
+  const f=F[x];if(!f||nx()!=='('){bad=true;return NaN}const v=E();if(nx()!==')')bad=true;return f(v)};
+ let v=E();if(bad||i<T.length||!isFinite(v))return NaN;if(Math.abs(v)<1e-12)v=0;return +v.toPrecision(12)}
+const fmtR=v=>new Intl.NumberFormat('en-US',{maximumFractionDigits:10}).format(v);
+const rstr=v=>{const s=String(+v.toPrecision(12));return s.includes('e')?s.replace('e+','×10^').replace('e-','×10^-'):s};
+function showC(){const v=CE?sci(CE):NaN;$('ce').textContent=CE;$('cr').textContent=CE===''?'0':(isFinite(v)?fmtR(v):'\u00a0');$('chl').innerHTML=CH.slice(-4).map(x=>`<div data-r="${x.r}">${x.e} = ${fmtR(sci(x.r))}</div>`).join('')}
+CE=S.a||'';drawKP();showC();
+$('chl').onclick=e=>{const r=e.target.dataset.r;if(r){CE=r;FR=true;showC()}};
+$('kp').onclick=e=>{const k=e.target.dataset.k;if(!k)return;
+ if(k==='2nd'){SECOND=!SECOND;drawKP();return}
+ if(k==='deg'){DEG=!DEG;drawKP();showC();return}
+ const op=/^[+−×÷]$/.test(k);
+ if(k==='AC'){CE='';FR=false}
+ else if(k==='⌫'){const m=CE.match(/(asin|acos|atan|sin|cos|tan|lg|ln|√)\($/);CE=FR?'':(m?CE.slice(0,-m[0].length):CE.slice(0,-1));FR=false}
+ else if(k==='='){const v=sci(CE);if(!isFinite(v)){$('cr').textContent='Error';return}const r=rstr(v);CH.push({e:CE,r});CH=CH.slice(-20);ls.s('acl_ch',CH);CE=r;LA=r;FR=true;if(v>=0){S.a=String(v);render()}}
+ else{let add=k;if(FN[k])add=FN[k][SECOND?1:0];else if(k==='pow')add='^';else if(k==='fact')add='!';else if(k==='inv')add='^(-1)';else if(k==='pi')add='π';else if(k==='ans')add=LA;
+  const cont=op||k==='pow'||k==='fact'||k==='%'||k==='inv'||(k==='sqrt'&&SECOND);
+  if(FR&&!cont)CE='';FR=false;
+  if(op&&/[+−×÷]$/.test(CE))CE=CE.slice(0,-1);
+  if(op&&CE===''&&k!=='−')return;
+  CE+=add}
+ showC()};
+const BSD=`243432221213,334333212122,334432212122,343432221123,243432221213,334333212122,334432212122,343432221123,333433122113,334333212122,334432212122,343432221123,333433122122,334333212122,334432212122,343432221123,333433122122,334333212122,343432212122,343432221213,333433212122,334333212122,343432221122,343432221213,333433212122,334333212122,343432221123,243432221213,334333212122,334342212122,343432221123,243432221213,334333212122,334432212122,343432221123,243433122113,334333212122,334432212122,343432221123,333433122122,334333212122,334432212122,343432221123,333433122122,334333212122,343432212122,343432221123,333433212122,334333212122,343432221122,343432221213,333433212122,334333212122,343432221122,343432221213,334333212122,334342212122,343432221123,243432221213,334333212122,334432212122,343432221123,243433121213,334333212122,334432212122,343432221123,333433122113,334333212122,334432212122,343432221123,333433122122,334333212122,343432212122,343432221123,333433212122,334333212122,343432221122,343432221213,333433212122,334333212122,343432221122,343432221213,334333212122,334333212122,343432221123,243432221213,334333212122,334432212122,343432221123,243433121213,334333212122`.split(','),BS0=2000,BSB=Date.UTC(1943,3,14);
+const bsDays=(y,m)=>28+ +BSD[y-BS0][m];
+function bsOff(y,m,d){let n=0;for(let k=BS0;k<y;k++)for(let i=0;i<12;i++)n+=bsDays(k,i);for(let i=0;i<m;i++)n+=bsDays(y,i);return n+d-1}
+function ad2bs(dt){let n=Math.round((Date.UTC(dt.getFullYear(),dt.getMonth(),dt.getDate())-BSB)/864e5);if(n<0)return null;let y=BS0;while(y<=2090){let t=0;for(let i=0;i<12;i++)t+=bsDays(y,i);if(n<t)break;n-=t;y++}if(y>2090)return null;let m=0;while(n>=bsDays(y,m)){n-=bsDays(y,m);m++}return{y,m,d:n+1}}
+const BSNE=['बैशाख','जेठ','असार','श्रावण','भदौ','असोज','कार्तिक','मंसिर','पौष','माघ','फागुन','चैत'],BSEN=['Baisakh','Jestha','Ashadh','Shrawan','Bhadra','Ashwin','Kartik','Mangsir','Poush','Magh','Falgun','Chaitra'];
+const bsn=()=>['ne-NP','hi-IN'].includes(S.l)?BSNE:BSEN,nd=n=>S.l==='ne-NP'?String(n).replace(/\d/g,c=>'०१२३४५६७८९'[c]):String(n);
+let CAL=(()=>{const d=new Date(),t=ad2bs(d);return{y:d.getFullYear(),m:d.getMonth(),s:null,by:t&&t.y,bm:t&&t.m}})();
+const calBS=()=>(S.cm||(S.l==='ne-NP'?'BS':'AD'))==='BS'&&CAL.by!==null&&CAL.by!==undefined;
+const p2=n=>String(n).padStart(2,'0'),isoOf=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()),isoU=u=>u.getUTCFullYear()+'-'+p2(u.getUTCMonth()+1)+'-'+p2(u.getUTCDate()),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const NPH=`1|1|1|N|New Year|नयाँ वर्ष
+1|18|1|N|Labour Day / Buddha Jayanti / Ubhauli|श्रमिक दिवस / बुद्ध जयन्ती / उभौली पर्व
+2|15|1|N|Republic Day|गणतन्त्र दिवस
+5|12|1|N|Rakshya Bandhan|रक्षा बन्धन
+5|13|1|V|Gai Jatra|गाईजात्रा
+5|19|1|N|Krishna Janmashtami / Gaura Parwa|कृष्ण जन्माष्टमी / गौरा पर्व
+5|29|1|W|Haritalika Teej|हरितालिका तीज
+6|3|1|N|Constitution Day|संविधान दिवस
+6|9|1|V|Indra Jatra|इन्द्रजात्रा
+6|18|1|W|Jitiya Parwa|जितिया पर्व
+6|25|1|N|Ghatasthapana|घटस्थापना
+6|31|7|N|Dashain holiday|दशैं बिदा
+6|31|1|N|Fulpati|फूलपाती
+7|1|1|N|Maha Ashtami / Kalaratri|महाअष्टमी / कालरात्रि
+7|3|1|N|Maha Navami|महानवमी
+7|4|1|N|Bijaya Dashami (Tika)|विजया दशमी (टीका)
+7|22|5|N|Tihar holiday|तिहार बिदा
+7|22|1|N|Laxmi Puja|लक्ष्मी पूजा
+7|23|1|N|Gai Tihar|गाई तिहार
+7|24|1|N|Govardhan Puja / Mha Puja|गोवर्धन पूजा / म्ह पूजा
+7|25|1|N|Bhai Tika|भाइटीका
+7|25|1|K|Falgunanda Jayanti|फाल्गुनन्द जयन्ती
+7|29|1|N|Chhath Parwa|छठ पर्व
+8|17|1|D|International Day of Persons with Disabilities|अपाङ्गता भएका व्यक्तिहरूको अन्तर्राष्ट्रिय दिवस
+9|9|1|N|Dhanya Purnima / Yomari Punhi|धान्य पूर्णिमा / योमरी पुन्ही
+9|10|1|N|Christmas Day|क्रिसमस डे
+9|15|1|N|Tamu Lhosar|तमु ल्होसार
+9|27|1|N|Prithvi Jayanti / National Unity Day|पृथ्वी जयन्ती / राष्ट्रिय एकता दिवस
+10|1|1|N|Maghe Sankranti|माघे संक्रान्ति
+10|16|1|N|Martyrs' Day|शहीद दिवस
+10|24|1|N|Sonam Lhosar|सोनाम ल्होसार
+10|28|1|E|Basanta Panchami|बसन्त पञ्चमी
+11|7|1|N|National Democracy Day|प्रजातन्त्र दिवस
+11|22|1|N|Maha Shivaratri|महाशिवरात्रि
+11|24|1|W|International Women's Day|अन्तर्राष्ट्रिय महिला दिवस
+11|25|1|N|Gyalpo Lhosar|ग्याल्पो ल्होसार
+12|7|1|H|Fagu Purnima (Holi)|फागु पूर्णिमा (होली)
+12|8|1|T|Terai Holi|तराई होली
+12|23|1|V|Ghode Jatra|घोडेजात्रा
+1|1|1|F|Bisket Jatra (Bhaktapur)|बिस्का जात्रा
+1|4|1|F|Mata Tirtha Aunsi / Mother's Day|माता तीर्थ औँसी / मातृ दिवस
+1|18|1|F|Chandi Purnima|चण्डी पूर्णिमा
+2|22|1|F|World Environment Day|विश्व वातावरण दिवस
+3|15|1|F|National Paddy Day / Dahi-Chiura|राष्ट्रिय धान दिवस / दही-चिउरा खाने दिन
+4|13|1|F|Guru Purnima|गुरु पूर्णिमा
+5|1|1|F|Nag Panchami|नाग पञ्चमी
+5|12|1|F|Janai Purnima / Rishi Tarpani / Kwati|जनै पूर्णिमा / ऋषि तर्पणी / क्वाँटी
+5|26|1|F|Kushe Aunsi / Father's Day|कुशे औँसी / पिता दिवस
+5|31|1|F|Rishi Panchami|ऋषि पञ्चमी
+6|25|1|F|Navaratri begins|नवरात्र आरम्भ
+7|2|1|F|Ashtami tithi continues|अष्टमी तिथि (जारी)
+7|5|1|F|Ekadashi Tika|एकादशी टीका
+7|8|1|F|Kojagrat Purnima|कोजाग्रत पूर्णिमा
+7|21|1|F|Kag Tihar|काग तिहार
+7|22|1|F|Kukur Tihar|कुकुर तिहार
+7|24|1|F|Nepal Sambat 1147 begins|नेपाल संवत् ११४७ आरम्भ
+8|1|1|F|Kartik Ashtami Vrata / Gorakhkali Puja|कार्तिक अष्टमी व्रत / गोरखकाली पूजा
+8|8|1|F|Kartik Purnima / Guru Nanak Jayanti|कार्तिक पूर्णिमा / गुरु नानक जयन्ती
+8|18|1|F|Utpatti Ekadashi|उत्पत्तिका एकादशी
+8|21|1|F|Bala Chaturdashi / Satbeej|बाला चतुर्दशी / शतबीज छर्ने
+8|28|1|F|Bibaha Panchami|विवाह पञ्चमी
+9|9|1|F|Udhauli / Jyapu Day|उधौली / ज्यापू दिवस
+10|1|1|F|Maghi|माघी
+10|28|1|F|Saraswati Puja|सरस्वती पूजा`.split('\n').map(l=>{const[m,d,n,t,en,ne]=l.split('|');return{m:+m,d:+d,n:+n,t,en,ne}});
+const INTL=`01-01|New Year's Day|नया साल
+01-26|Republic Day (India)|गणतंत्र दिवस (भारत)
+02-14|Valentine's Day|वैलेंटाइन डे
+03-08|International Women's Day|अंतर्राष्ट्रीय महिला दिवस
+04-22|Earth Day|पृथ्वी दिवस
+05-01|Labour Day|मजदूर दिवस
+06-05|World Environment Day|विश्व पर्यावरण दिवस
+06-21|International Yoga Day|अंतर्राष्ट्रीय योग दिवस
+08-15|Independence Day (India)|स्वतंत्रता दिवस (भारत)
+09-05|Teachers' Day (India)|शिक्षक दिवस (भारत)
+10-02|Gandhi Jayanti (India)|गांधी जयंती (भारत)
+10-24|United Nations Day|संयुक्त राष्ट्र दिवस
+10-31|Halloween|हैलोवीन
+11-14|Children's Day (India)|बाल दिवस (भारत)
+12-10|Human Rights Day|मानवाधिकार दिवस
+12-25|Christmas Day|क्रिसमस
+12-31|New Year's Eve|नए साल की पूर्व संध्या`;
+const TG={N:'Public holiday',V:'Kathmandu Valley only',W:'Women only',K:'Kirat community',E:'Educational institutions',D:'Persons with disabilities',H:'Hill & Himalayan districts',T:'Terai districts',I:'Observance',F:'Festival / vrata'};
+const NPM={},INT={};
+NPH.forEach(x=>{const off=bsOff(2083,x.m-1,x.d);for(let k=0;k<x.n;k++){const iso=isoU(new Date(BSB+(off+k)*864e5));(NPM[iso]=NPM[iso]||[]).push(x)}});
+INTL.split('\n').forEach(l=>{const[md,en,ne]=l.split('|');(INT[md]=INT[md]||[]).push({t:'I',en,ne})});
+const holsIso=iso=>{const a=NPM[iso]||[];return a.concat((INT[iso.slice(5)]||[]).filter(x=>!a.some(y=>y.en===x.en)))};
+const ICON={rakhi:'<circle cx="50" cy="50" r="26" fill="none" stroke="#e5484d" stroke-width="7" stroke-dasharray="5 3"/><circle cx="50" cy="50" r="13" fill="#f5a524"/><circle cx="50" cy="50" r="6" fill="#e5484d"/><path d="M44 78l-4 16M50 80v16M56 78l4 16" stroke="#e5484d" stroke-width="3"/>',sun:'<path d="M50 6v10M20 18l7 7M80 18l-7 7M6 42h10M84 42h10" stroke="#f5a524" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="42" r="17" fill="#f59e0b"/><path d="M14 74q36 28 72 0z" fill="#b45309"/><circle cx="34" cy="72" r="5" fill="#ef4444"/><circle cx="50" cy="75" r="5" fill="#fde047"/><circle cx="66" cy="72" r="5" fill="#22c55e"/>',trident:'<path d="M50 94V26M30 26q0 22 20 22t20-22M30 26V12M50 48V8M70 26V12" fill="none" stroke="#7c3aed" stroke-width="6" stroke-linecap="round"/><circle cx="50" cy="78" r="5" fill="#ef4444"/>',shiva:'<path d="M44 94V30M26 30q0 20 18 20t18-20M26 30V16M44 50V10M62 30V16" fill="none" stroke="#7c3aed" stroke-width="6" stroke-linecap="round"/><path d="M80 18a16 16 0 1 0 6 24a12 12 0 1 1-6-24z" fill="#facc15"/>',diya:'<path d="M20 62q30 34 60 0z" fill="#f97316"/><path d="M50 58q-14-14 0-34 14 20 0 34z" fill="#fde047" stroke="#f97316" stroke-width="3"/><circle cx="26" cy="82" r="5" fill="#fb923c"/><circle cx="40" cy="88" r="5" fill="#f59e0b"/><circle cx="60" cy="88" r="5" fill="#fb923c"/><circle cx="74" cy="82" r="5" fill="#f59e0b"/>',colors:'<circle cx="34" cy="36" r="16" fill="#ef4444"/><circle cx="66" cy="34" r="14" fill="#3b82f6"/><circle cx="50" cy="62" r="18" fill="#22c55e"/><circle cx="24" cy="70" r="10" fill="#eab308"/><circle cx="78" cy="68" r="11" fill="#a855f7"/><circle cx="52" cy="22" r="7" fill="#ec4899"/>',lotus:'<path d="M50 20q16 20 0 52q-16-32 0-52z" fill="#f9a8d4" stroke="#db2777" stroke-width="2"/><path d="M50 72q-34-4-34-34q26 2 34 34zM50 72q34-4 34-34q-26 2-34 34z" fill="#fbcfe8" stroke="#db2777" stroke-width="2"/><path d="M14 80q36 14 72 0" stroke="#16a34a" stroke-width="5" fill="none"/>',moon:'<circle cx="50" cy="50" r="30" fill="#fde68a"/><circle cx="40" cy="42" r="6" fill="#fcd34d"/><circle cx="60" cy="58" r="8" fill="#fcd34d"/><circle cx="58" cy="36" r="4" fill="#fcd34d"/>',flag:'<path d="M24 8L76 50H44L76 92H24Z" fill="#dc2626" stroke="#1d4ed8" stroke-width="5" stroke-linejoin="round"/><circle cx="38" cy="46" r="5" fill="#fff"/><circle cx="38" cy="72" r="5" fill="#fff"/>',cow:'<path d="M22 30q-12-10-14-22q16 2 24 14zM78 30q12-10 14-22q-16 2-24 14z" fill="#a16207"/><ellipse cx="50" cy="50" rx="26" ry="30" fill="#fff" stroke="#78350f" stroke-width="3"/><ellipse cx="50" cy="68" rx="16" ry="12" fill="#fca5a5"/><circle cx="43" cy="68" r="3" fill="#78350f"/><circle cx="57" cy="68" r="3" fill="#78350f"/><circle cx="40" cy="42" r="4" fill="#111"/><circle cx="60" cy="42" r="4" fill="#111"/>',snake:'<path d="M20 82q0-22 30-22t30-24q0-18-26-14" fill="none" stroke="#16a34a" stroke-width="10" stroke-linecap="round"/><circle cx="66" cy="22" r="3" fill="#111"/><path d="M80 24l8-3m-8 6l8 3" stroke="#dc2626" stroke-width="2"/>',flute:'<path d="M14 82L86 20" stroke="#92400e" stroke-width="7" stroke-linecap="round"/><circle cx="34" cy="66" r="2.5" fill="#fff"/><circle cx="46" cy="56" r="2.5" fill="#fff"/><circle cx="58" cy="46" r="2.5" fill="#fff"/><path d="M20 30q22-6 30 18q-26 10-30-18z" fill="#14b8a6" stroke="#0f766e" stroke-width="2"/><circle cx="36" cy="40" r="5" fill="#1d4ed8"/>',tree:'<path d="M50 12l20 24H30zM50 30l26 28H24zM50 50l32 30H18z" fill="#16a34a"/><rect x="44" y="80" width="12" height="12" fill="#92400e"/><circle cx="50" cy="10" r="5" fill="#fde047"/><circle cx="40" cy="52" r="3" fill="#ef4444"/><circle cx="60" cy="68" r="3" fill="#ef4444"/>',veena:'<path d="M14 90L70 34" stroke="#92400e" stroke-width="6" stroke-linecap="round"/><ellipse cx="34" cy="70" rx="16" ry="13" transform="rotate(-45 34 70)" fill="#f59e0b" stroke="#92400e" stroke-width="3"/><circle cx="80" cy="24" r="9" fill="#eab308"/><circle cx="80" cy="24" r="4" fill="#fff7ed"/><circle cx="62" cy="14" r="6" fill="#facc15"/>',horseshoe:'<path d="M26 86V48a24 24 0 0 1 48 0v38" fill="none" stroke="#6b7280" stroke-width="10" stroke-linecap="round"/><circle cx="26" cy="68" r="3" fill="#111"/><circle cx="26" cy="52" r="3" fill="#111"/><circle cx="74" cy="68" r="3" fill="#111"/><circle cx="74" cy="52" r="3" fill="#111"/>',wheel:'<circle cx="50" cy="50" r="34" fill="none" stroke="#b45309" stroke-width="8"/><circle cx="50" cy="50" r="8" fill="#b45309"/><path d="M50 16V84M16 50H84M26 26L74 74M74 26L26 74" stroke="#b45309" stroke-width="4"/>',prayer:'<path d="M6 28Q50 48 94 28" fill="none" stroke="#6b7280" stroke-width="2"/><rect x="10" y="32" width="14" height="20" fill="#3b82f6"/><rect x="28" y="36" width="14" height="20" fill="#fff" stroke="#9ca3af"/><rect x="46" y="38" width="14" height="20" fill="#ef4444"/><rect x="64" y="37" width="14" height="20" fill="#22c55e"/><rect x="82" y="33" width="12" height="20" fill="#facc15"/>',yomari:'<path d="M50 14q34 14 30 46q-8 24-30 26q-22-2-30-26q-4-32 30-46z" fill="#fde68a" stroke="#d97706" stroke-width="3"/><path d="M50 22v56M38 28q-8 22 0 46M62 28q8 22 0 46" stroke="#d97706" stroke-width="3" fill="none"/>',tika:'<circle cx="50" cy="40" r="22" fill="#e5484d"/><circle cx="50" cy="40" r="13" fill="#f5a524"/><circle cx="50" cy="40" r="6" fill="#fde047"/><path d="M18 84q10-8 20 0t20 0t20 0" stroke="#16a34a" stroke-width="6" fill="none"/>',sparkle:'<path d="M50 8l8 30 30 8-30 8-8 30-8-30-30-8 30-8z" fill="#f59e0b"/><circle cx="20" cy="22" r="4" fill="#ec4899"/><circle cx="82" cy="78" r="5" fill="#3b82f6"/><circle cx="80" cy="20" r="3" fill="#22c55e"/>',bangle:'<circle cx="38" cy="54" r="24" fill="none" stroke="#dc2626" stroke-width="8"/><circle cx="62" cy="46" r="24" fill="none" stroke="#16a34a" stroke-width="8"/><circle cx="50" cy="50" r="3" fill="#facc15"/>',kalash:'<path d="M30 40q-6 32 6 46h28q12-14 6-46z" fill="#d97706" stroke="#92400e" stroke-width="3"/><ellipse cx="50" cy="40" rx="20" ry="6" fill="#fbbf24" stroke="#92400e" stroke-width="3"/><circle cx="50" cy="30" r="10" fill="#92400e"/><path d="M50 22q-16-12-26-4q10 12 26 4zM50 22q16-12 26-4q-10 12-26 4z" fill="#16a34a"/>',paddy:'<path d="M30 92Q28 50 40 20M50 92Q50 46 50 14M70 92Q72 50 60 20" stroke="#ca8a04" stroke-width="4" fill="none"/><ellipse cx="40" cy="28" rx="4" ry="9" fill="#eab308"/><ellipse cx="50" cy="20" rx="4" ry="9" fill="#eab308"/><ellipse cx="60" cy="28" rx="4" ry="9" fill="#eab308"/>',flower:'<g fill="#f59e0b"><circle cx="50" cy="26" r="14"/><circle cx="74" cy="44" r="14"/><circle cx="64" cy="72" r="14"/><circle cx="36" cy="72" r="14"/><circle cx="26" cy="44" r="14"/></g><circle cx="50" cy="52" r="12" fill="#dc2626"/>'};
+const MOT=[[/Rakshya|Janai/,'rakhi'],[/Chhath/,'sun'],[/Holi|Fagu/,'colors'],[/Buddha|Chandi/,'lotus'],[/Yomari/,'yomari'],[/Gai /,'cow'],[/Nepal Sambat/,'sparkle'],[/Bhai Tika|Tika/,'tika'],[/Tihar|Laxmi|Govardhan|Mha/,'diya'],[/Ghatasthapana|Navaratri/,'kalash'],[/Dashain|Fulpati|Ashtami|Navami/,'trident'],[/Shivaratri/,'shiva'],[/Teej|Jitiya|Rishi/,'bangle'],[/Janmashtami/,'flute'],[/Nag Panchami/,'snake'],[/Saraswati|Basanta/,'veena'],[/Christmas/,'tree'],[/Ghode/,'horseshoe'],[/Indra|Bisket/,'wheel'],[/Lhosar/,'prayer'],[/Maghe|Sankranti/,'sun'],[/Republic|Constitution|Democracy|Martyrs|Unity|Prithvi/,'flag'],[/New Year/,'sparkle'],[/Paddy/,'paddy'],[/Purnima|Aunsi|Ekadashi/,'moon']];
+const DESC=[[/Persons with Disabilities/,'अपाङ्गता भएका व्यक्तिहरूको अधिकार र सहभागितालाई सम्झने अन्तर्राष्ट्रिय दिवस।'],[/Women/,'महिलाको अधिकार, समानता र योगदानलाई सम्मान गर्ने अन्तर्राष्ट्रिय दिवस।'],[/Environment/,'वातावरण संरक्षण र सचेतना फैलाउने विश्व दिवस।'],[/Rakshya|Janai/,'श्रावण पूर्णिमाका दिन जनै फेर्ने र हातमा रक्षा सूत्र (राखी/डोरो) बाँध्ने पर्व। बहिनीले दाजुभाइको हातमा राखी बाँधेर दीर्घायुको कामना गर्छिन्।'],[/Chhath/,'सूर्य देवता र छठी मैयाको पूजा। व्रतालुले पानीमा उभिएर अस्ताउँदो र उदाउँदो सूर्यलाई अर्घ्य दिन्छन्; तराईमा विशेष रूपमा मनाइन्छ।'],[/Holi|Fagu/,'रङ र अबिर खेल्ने पर्व। पहाड र हिमालमा फागु पूर्णिमाका दिन र तराईमा एक दिनपछि मनाइन्छ।'],[/Buddha/,'भगवान् गौतम बुद्धको जन्म, बोधि र महापरिनिर्वाण सम्झिने दिन; लुम्बिनी र बौद्ध स्तूपहरूमा पूजा हुन्छ।'],[/Chandi/,'वैशाख पूर्णिमा; बुद्ध पूर्णिमाका रूपमा पनि मनाइन्छ।'],[/Yomari/,'धान्य पूर्णिमा। नेवार समुदायले चामलको पिठोमा चाकु वा खोया भरेर बनाएको योमरी खाने पर्व।'],[/Gai Jatra/,'दिवङ्गत आफन्तको सम्झनामा गाई वा गाई बनेका बालबालिकासहित निस्कने जात्रा; हाँसो-ठट्टाको पर्व।'],[/Gai Tihar/,'तिहारमा गाईलाई तिलक र माला लगाएर पूजा गरिन्छ; साँझ देउसी-भैलो खेलिन्छ।'],[/Nepal Sambat/,'नेपाल संवत्को नयाँ वर्ष; नेवार समुदायले आफ्नै शरीरको पूजा (म्ह पूजा) गर्छन्।'],[/Bhai Tika/,'दिदीबहिनीले दाजुभाइको निधारमा सप्तरङ्गी टीका लगाएर दीर्घायुको कामना गर्ने तिहारको अन्तिम दिन।'],[/Bijaya Dashami/,'बडादशैं; ठूलाबडाबाट टीका र जमरा थाप्ने, आशीर्वाद लिने र आफन्त भेट्ने दिन।'],[/Ekadashi Tika/,'दशैंको टीका लगाउने क्रम जारी रहने दिन।'],[/Kag Tihar/,'तिहारको पहिलो दिन; काग (कौवा) लाई अन्न दिएर पूजा गरिन्छ।'],[/Kukur Tihar/,'तिहारको दोस्रो दिन; कुकुरलाई टीका र माला लगाएर पूजा गरिन्छ।'],[/Laxmi/,'तिहारमा घरमा दियो बालेर धन-सम्पत्तिकी देवी लक्ष्मीको पूजा गरिने रात।'],[/Govardhan/,'गोवर्धन पूजा र नेवार समुदायको म्ह पूजा; नेपाल संवत्को नयाँ वर्ष।'],[/Tihar holiday/,'तिहारको पाँच दिने बिदा; दियो, रङ्गोली र देउसी-भैलोले सजिन्छ।'],[/Ghatasthapana/,'दशैंको सुरुवात। कलश स्थापना गरी जमरा उमार्न राखिन्छ र नौ दिन देवीको पूजा हुन्छ।'],[/Navaratri/,'नौ दिन देवी दुर्गाका नौ रूपको पूजा।'],[/Fulpati/,'दशैंको सातौँ दिन; फूलपाती भित्र्याइन्छ।'],[/Ashtami|Kalaratri/,'दुर्गा-काली पूजाको अष्टमी; मध्यरात कालरात्रिमा विशेष पूजा हुन्छ।'],[/Navami/,'दशैंको नवौँ दिन; देवीको नवमी पूजा।'],[/Dashain holiday/,'दशैंको बिदा; परिवार भेला भएर पूजा, टीका र आशीर्वादको समय।'],[/Shivaratri/,'भगवान् शिवको रात्रि; पशुपतिनाथमा भक्तजन र साधु-सन्तको ठूलो भीड लाग्छ।'],[/Teej/,'महिलाले पार्वतीको पूजा गरी उपवास बस्ने र रातो पहिरनमा नाच-गान गर्ने पर्व।'],[/Jitiya/,'सन्तानको लामो आयुको कामना गर्दै आमाहरूले (विशेषतः तराईमा) राख्ने व्रत।'],[/Rishi Panchami/,'तीजपछि महिलाले ऋषिहरूको पूजा गरी राख्ने व्रत।'],[/Janmashtami/,'श्रीकृष्णको जन्मोत्सव; व्रत, भजन र मन्दिरमा पूजा।'],[/Indra Jatra/,'काठमाडौँमा इन्द्र र कुमारीको रथयात्रा, लाखे नाच र भैरव दर्शन हुने जात्रा।'],[/Bisket/,'भक्तपुरमा रथ तानेर नयाँ वर्षको स्वागत गरिने जात्रा।'],[/Nag Panchami/,'नागको पूजा गरी घरको ढोकामा नागको चित्र टाँसिने पर्व।'],[/Saraswati|Basanta/,'वसन्त ऋतुको आगमन र विद्याकी देवी सरस्वतीको पूजा; विद्यार्थीको पर्व, पहेँलो रङको चलन।'],[/Maghe|Sankranti/,'माघ १ गते सूर्य उत्तरायण भएको दिन। तिल, घिउ, चाकु, तरुल खाने र पवित्र नदीमा स्नान गर्ने चलन छ।'],[/Maghi/,'थारु समुदायको नयाँ वर्ष।'],[/Lhosar/,'हिमाली र पहाडी समुदायको नयाँ वर्षको पर्व।'],[/Ghode/,'काठमाडौँको टुँडिखेलमा घोडा दौडाएर मनाइने पर्व।'],[/Christmas/,'येशू ख्रीष्टको जन्मदिन; चर्चमा प्रार्थना र क्रिसमस रूखको सजावट।'],[/Republic/,'२०६५ साल जेठ १५ गते नेपाल गणतन्त्र घोषणा भएको दिन।'],[/Constitution/,'२०७२ साल असोज ३ गते नेपालको संविधान जारी भएको दिन।'],[/Democracy/,'२००७ साल फागुन ७ गते राणा शासन अन्त्य भएको दिन।'],[/Martyrs/,'देशका लागि प्राण त्याग गर्ने सहिदहरूको सम्झना गर्ने दिन।'],[/Prithvi/,'राजा पृथ्वीनारायण शाहको जन्मजयन्ती; राष्ट्रिय एकता दिवस।'],[/New Year/,'विक्रम संवत्को पहिलो दिन; नयाँ वर्षको शुभकामना र मेला।'],[/Mata Tirtha/,'आमाको मुख हेर्ने दिन (मातृ दिवस); दिवङ्गत आमाको सम्झना।'],[/Kushe/,'बुबाको मुख हेर्ने दिन (पितृ दिवस)।'],[/Paddy/,'असार १५ मा रोपाइँ गरी दही-चिउरा खाने चलन।'],[/Guru Purnima/,'गुरुको पूजा र सम्मान गर्ने दिन।'],[/Kojagrat/,'रातभर जागा बसेर धनकी देवी लक्ष्मीको पूजा गर्ने पूर्णिमा।'],[/Kartik Purnima/,'कार्तिक पूर्णिमा; स्नान, दान र पूजा हुन्छ; गुरु नानक जयन्ती पनि।'],[/Ekadashi/,'एकादशी व्रत; भगवान् विष्णुको पूजा।'],[/Bala Chaturdashi/,'पशुपतिमा सतबीज छरेर दिवङ्गतको सम्झना गर्ने र दीप बाल्ने दिन।'],[/Bibaha/,'राम र सीताको विवाह सम्झिने दिन।'],[/Udhauli/,'किरात समुदायको उधौली पर्व; प्रकृतिको पूजा।'],[/Falgunanda/,'किरात धर्मका गुरु फाल्गुनन्दको जन्मजयन्ती।']];
+
+const holsAD=iso=>INT[iso.slice(5)]||[];
+function festHtml(x){const m=MOT.find(([r])=>r.test(x.en)),d=DESC.find(([r])=>r.test(x.en)),tx=d?d[1]:(x.t==='N'?'सार्वजनिक बिदाको दिन।':x.t==='F'?'पर्व / व्रतको दिन।':''),tag=x.t==='N'||x.t==='F'?'':` <small style="display:inline">(${TGN[x.t]})</small>`;
+ return `<div class="hl ${x.t==='N'?'hn':x.t==='F'?'hf':''}"><div class="fi"><svg viewBox="0 0 100 100" aria-hidden="true">${ICON[m?m[1]:'flower']}</svg><div><b>${esc(x.ne)}${tag}</b><small>${esc(tx)}</small></div></div></div>`}
+const NEHI=()=>['ne-NP','hi-IN'].includes(S.l),nm=x=>NEHI()?x.ne:x.en;
+let EV=ls.g('acl_ev',[]);
+let AC,RT=null,RA=null,RB=null,RTN=ls.g('acl_rtn','');
+const unlock=()=>{try{AC=AC||new(globalThis.AudioContext||globalThis.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}};
+['pointerdown','click','keydown'].forEach(ev=>{if(document.addEventListener)document.addEventListener(ev,unlock,{passive:true})});
+function tone(f,t0,d){try{const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime+t0;o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(.35,n+.02);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(g);g.connect(AC.destination);o.start(n);o.stop(n+d+.05)}catch(e){}}
+function tune(){tone(880,0,.2);tone(1175,.25,.2);tone(880,.5,.2);tone(1175,.75,.2)}
+function stopRing(){if(RT){clearInterval(RT);RT=null}if(RA){try{RA.pause();URL.revokeObjectURL(RA.src)}catch(e){}RA=null}}
+function ring(){stopRing();unlock();let n=0,cu=false;
+ if(RB){try{RA=new Audio(URL.createObjectURL(RB));RA.loop=true;cu=true;const pr=RA.play();if(pr&&pr.catch)pr.catch(()=>{cu=false;try{RA.pause()}catch(e){}RA=null})}catch(e){RA=null;cu=false}}
+ const go=()=>{if(!cu)tune();try{if(navigator.vibrate)navigator.vibrate([300,150,300,150,300])}catch(e){}if(++n>=40)stopRing()};go();RT=setInterval(go,1500)}
+function showAlarm(e){const t=$('ts');t.innerHTML=`⏰ ${esc(e.x)}<br><small>${e.t?e.t+' · ':''}${e.d}</small><br><button id="as">Stop</button><button id="az">Snooze 5 min</button>`;t.hidden=false;
+ t.onclick=ev=>{const b=ev.target.id;if(b==='as'){stopRing();t.hidden=true}else if(b==='az'){stopRing();t.hidden=true;const x=EV.find(q=>q.id===e.id);if(x){x.sn=Date.now()+3e5;x.n=0;ls.s('acl_ev',EV)}}}}
+const trig=e=>{if(e.sn)return e.sn;const[y,m,d]=e.d.split('-').map(Number),[hh,mm]=(e.t||'09:00').split(':').map(Number);return new Date(y,m-1,d,hh,mm)-e.r*60000};
+async function notify(e){const t='⏰ '+e.x,b=(e.t?e.t+' · ':'')+e.d;showAlarm(e);ring();try{if(typeof Notification!=='undefined'&&Notification.permission==='granted'){const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(r)r.showNotification(t,{body:b,icon:'icon-192.png',tag:'ev'+e.id,vibrate:[300,150,300,150,300],requireInteraction:true,renotify:true});else new Notification(t,{body:b})}}catch(x){}}
+function chk(){const n=Date.now();let c=false;EV.forEach(e=>{if(e.r>=0&&!e.n){const t=trig(e);if(n>=t){e.n=1;c=true;if(n-t<864e5)notify(e)}}});if(c)ls.s('acl_ev',EV)}
+setInterval(chk,15000);chk();
+function icsText(e){const[y,m,d]=e.d.split('-'),z=s=>String(s).replace(/[\\;,]/g,c=>'\\'+c).replace(/\n/g,'\\n');
+ const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//World Currency Live//EN','BEGIN:VEVENT','UID:'+e.id+'@wcl','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d{3}/g,'')];
+ if(e.t){const[a,b]=e.t.split(':');L.push(`DTSTART:${y}${m}${d}T${a}${b}00`,'DURATION:PT30M')}else L.push(`DTSTART;VALUE=DATE:${y}${m}${d}`);
+ L.push('SUMMARY:'+z(e.x));if(e.r>=0){const q=(e.t?-e.r:540-e.r);L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+z(e.x),'TRIGGER:'+(q<0?'-':'')+'PT'+Math.abs(q)+'M','END:VALARM')}
+ L.push('END:VEVENT','END:VCALENDAR');return L.join('\r\n')}
+function ics(e){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([icsText(e)],{type:'text/calendar'}));a.download='task.ics';document.body.appendChild(a);a.click();a.remove()}
+function showToast(t){const e=$('ts');e.textContent=t+'  ✕';e.hidden=false;e.onclick=()=>{e.hidden=true};setTimeout(()=>{e.hidden=true},8000)}
+const KV={db(){return new Promise((res,rej)=>{const r=indexedDB.open('acl',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})},
+ async op(m,k,v){const d=await this.db();return new Promise((res,rej)=>{const t=d.transaction('k',m==='get'?'readonly':'readwrite'),s=t.objectStore('k'),q=m==='get'?s.get(k):m==='set'?s.put(v,k):s.delete(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})},
+ get(k){return this.op('get',k)},set(k,v){return this.op('set',k,v)},del(k){return this.op('del',k)}};
+const mkSt=()=>{const d=new Date(),t=ad2bs(d);return{y:d.getFullYear(),m:d.getMonth(),s:null,by:t?t.y:undefined,bm:t?t.m:undefined}};
+let CA=mkSt(),CB=mkSt();
+async function addTask(sf){const x=$('tt'+sf).value.trim();if(!x)return;const t=$('tm'+sf).value||'',r=+$('tr'+sf).value;
+ if(r>=0&&typeof Notification!=='undefined'&&Notification.permission==='default'){try{await Notification.requestPermission()}catch(e){}}
+ EV.push({id:Date.now()+''+Math.floor(Math.random()*1000),d:(sf==='b'?CB:CA).iso,t,x,r,n:0});ls.s('acl_ev',EV);drawCal();chk()}
+const VR=`<details class="vr"><summary>🕉️ नियमित व्रत / Regular vratas</summary><p>तिथियाँ हर चंद्र मास में बदलती हैं, इसलिए यहाँ तारीख नहीं दी गई।</p><p><b>एकादशी</b> — शुक्ल और कृष्ण पक्ष में दो बार; विष्णु पूजा, उपवास, द्वादशी पारण।</p><p><b>पूर्णिमा व्रत</b> — सत्यनारायण पूजा, चंद्र अर्घ्य और दान।</p><p><b>अमावस्या</b> — पितृ तर्पण, श्राद्ध-संबंधी कर्म और दान।</p><p><b>प्रदोष व्रत</b> — त्रयोदशी तिथि; संध्या में शिव पूजा।</p><p><b>संकष्टी चतुर्थी</b> — कृष्ण पक्ष चतुर्थी; गणेश पूजा, चंद्र दर्शन के बाद पारण।</p><p><b>विनायक चतुर्थी</b> — शुक्ल पक्ष चतुर्थी; गणेश पूजा।</p><p><b>मासिक शिवरात्रि</b> — कृष्ण चतुर्दशी; शिव अभिषेक और रात्रि पूजा।</p><p><b>अष्टमी व्रत</b> — देवी पूजा; नवरात्र की दुर्गाष्टमी विशेष।</p><p><b>संक्रान्ति</b> — सूर्य के राशि परिवर्तन पर स्नान, दान और पूजा।</p></details>`;
+const TGN={N:'सार्वजनिक बिदा',V:'काठमाडौं उपत्यका मात्र',W:'महिला मात्र',K:'किरात समुदाय',E:'शैक्षिक संस्था',D:'अपाङ्गता भएका व्यक्ति',H:'पहाडी/हिमाली जिल्ला',T:'तराई जिल्ला',I:'विशेष दिन',F:'पर्व / व्रत'};
+const WDS=['आइत','सोम','मङ्गल','बुध','बिही','शुक्र','शनि'],WDL=['आइतबार','सोमबार','मङ्गलबार','बुधबार','बिहीबार','शुक्रबार','शनिबार'],ADM=['जनवरी','फेब्रुअरी','मार्च','अप्रिल','मे','जुन','जुलाई','अगस्ट','सेप्टेम्बर','अक्टोबर','नोभेम्बर','डिसेम्बर'];
+const ndn=n=>String(n).replace(/\d/g,c=>'०१२३४५६७८९'[c]);
+const UI={ne:{ph:'नयाँ काम',nr:'सम्झना छैन',at:'समयमा',m10:'१० मिनेट अघि',h1:'१ घण्टा अघि',d1:'१ दिन अघि',add:'＋ थप्नुहोस्',test:'🔔 अलार्म जाँच',rt:'🎵 मेरो रिङटोन',snd:'🔊 अलार्मको आवाज: ',bi:'सामान्य अलार्म धुन',rm:'✕ हटाउनुहोस्',up:'📌 आउँदै गरेका काम',today:'आज',leg:['सार्वजनिक बिदा','पर्व / व्रत','क्षेत्रीय / विशेष दिन','तपाईंको काम'],note:'पर्वका मिति नेपाली पात्रो अनुसार हुन् र स्रोत अनुसार एक दिन फरक पर्न सक्छ; आधिकारिक पञ्चाङ्गसँग पुष्टि गर्नुहोस्। सरकारी बिदा: वि.सं. २०८३ मात्र (२०२६ अप्रिल १४ – २०२७ अप्रिल १३)।'},
+ en:{ph:'New task',nr:'No reminder',at:'At time',m10:'10 min before',h1:'1 hour before',d1:'1 day before',add:'＋ Add task',test:'🔔 Test alarm',rt:'🎵 My ringtone',snd:'🔊 Alarm sound: ',bi:'built-in alarm tune',rm:'✕ Remove',up:'📌 Upcoming',today:'Today',leg:['public holiday','festival / vrata','regional / observance','your task'],note:'Common international holidays and observances. Dates that change every year (Easter, Eid, Diwali…) are not included. Add your own tasks and reminders.'}};
+function renderCal(mode){const bs=mode==='BS',u=bs?UI.ne:UI.en,st=bs?CB:CA,sf=bs?'b':'a',el=$(bs?'cal':'cal2'),loc=(bs?'ne-NP':'en-US')+'-u-ca-gregory',now=new Date(),tb=ad2bs(now),bn=bs?BSNE:BSEN,dn=bs?ndn:String,tg=bs?TGN:TG,nm=x=>bs?x.ne:x.en;
+ const f=(o,d)=>{try{return new Intl.DateTimeFormat(loc,o).format(d)}catch(e){return new Intl.DateTimeFormat('en-US',o).format(d)}};
+ const HI=bs?holsIso:holsAD,dm=iso=>{const h=HI(iso);return(h.some(x=>x.t==='N')?'<i class="r">●</i>':'')+(h.some(x=>x.t==='F')?'<i class="f">●</i>':'')+(h.some(x=>x.t!=='N'&&x.t!=='F')?'<i class="a">●</i>':'')+(EV.some(e=>e.d===iso)?'<i class="b">●</i>':'')};
+ if(bs&&st.by===undefined){el.innerHTML='<div class="msg">नेपाली पात्रो वि.सं. २०००–२०९० सम्म मात्र।</div>';return}
+ let g='',head,sel;for(let i=0;i<7;i++)g+=`<span class="mu">${bs?WDS[i]:f({weekday:'short'},new Date(2023,0,1+i))}</span>`;
+ if(bs){const y=st.by,m=st.bm,off=bsOff(y,m,1),first=new Date(BSB+off*864e5).getUTCDay(),dim=bsDays(y,m);head=`${bn[m]} ${dn(y)}`;
+  for(let i=0;i<first;i++)g+='<span></span>';
+  for(let d=1;d<=dim;d++){const a=new Date(BSB+(off+d-1)*864e5),t=tb&&tb.y===y&&tb.m===m&&tb.d===d;g+=`<button data-d="${d}" class="${t?'td':''} ${st.s===d?'sl':''}">${dn(d)}<br><small>${dn(a.getUTCDate())}</small><small class="dots">${dm(isoU(a))}</small></button>`}
+  if(st.s){const x=new Date(BSB+(off+st.s-1)*864e5);sel=new Date(x.getUTCFullYear(),x.getUTCMonth(),x.getUTCDate())}else sel=now}
+ else{const y=st.y,m=st.m,first=new Date(y,m,1).getDay(),dim=new Date(y,m+1,0).getDate();head=f({month:'long',year:'numeric'},new Date(y,m,1));
+  for(let i=0;i<first;i++)g+='<span></span>';
+  for(let d=1;d<=dim;d++){const t=d===now.getDate()&&m===now.getMonth()&&y===now.getFullYear();g+=`<button data-d="${d}" class="${t?'td':''} ${st.s===d?'sl':''}">${d}<br><small class="dots">${dm(isoOf(new Date(y,m,d)))}</small></button>`}
+  sel=st.s?new Date(y,m,st.s):now}
+ const sb=ad2bs(sel),iso=isoOf(sel);st.iso=iso;
+ const adl=bs?`${WDL[sel.getDay()]}, ${ndn(sel.getDate())} ${ADM[sel.getMonth()]} ${ndn(sel.getFullYear())}`:f({weekday:'long',day:'numeric',month:'long',year:'numeric'},sel),bsl=sb?`${dn(sb.y)} ${bn[sb.m]} ${dn(sb.d)}`:'';
+ const banner=bs&&sb?`<div style="font-size:20px;font-weight:700">${bsl}, ${WDL[sel.getDay()]}</div><div style="margin-top:4px">${adl}</div>`:`<div style="font-size:20px;font-weight:700">${adl}</div>`;
+ const hs=HI(iso).map(x=>bs?festHtml(x):`<div class="hl">🎉 ${esc(x.en)}</div>`).join(''),
+ ts=EV.filter(e=>e.d===iso).sort((a,b)=>(a.t||'').localeCompare(b.t||'')).map(e=>`<div class="tk"><span>${e.t?e.t+' · ':''}${esc(e.x)}${e.r>=0?' 🔔':''}</span><span><button data-ics="${e.id}" aria-label="Add to phone calendar">📱</button> <button data-del="${e.id}" aria-label="Delete">✕</button></span></div>`).join(''),
+ td=isoOf(now),up=EV.filter(e=>e.d>=td).sort((a,b)=>(a.d+(a.t||'')).localeCompare(b.d+(b.t||''))).slice(0,5).map(e=>`<div class="li"><span>${e.d} ${e.t||''}</span><span>${esc(e.x)}</span></div>`).join(''),
+ lg=u.leg,dot=(c,t)=>`<i style="color:${c};font-style:normal">●</i> ${t}`;
+ el.innerHTML=`<div class="row"><button data-a="prev">‹</button><b style="flex:1;text-align:center">${head}</b><button data-a="next">›</button></div><div class="cal">${g}</div><div class="res" style="margin-top:10px">${banner}</div><div class="dd">${hs}${ts}<div class="act"><input id="tt${sf}" placeholder="${u.ph}"><input id="tm${sf}" type="time"></div><div class="act"><select id="tr${sf}"><option value="-1">${u.nr}</option><option value="0" selected>${u.at}</option><option value="10">${u.m10}</option><option value="60">${u.h1}</option><option value="1440">${u.d1}</option></select><button data-a="add">${u.add}</button></div><div class="act"><button data-a="test">${u.test}</button><label class="btnl" for="rtf">${u.rt}</label></div><div class="lg2">${u.snd}${RTN?esc(RTN)+' <button data-a="rtx">'+u.rm+'</button>':u.bi}</div></div>${up?`<h2 style="margin-top:14px">${u.up}</h2>${up}`:''}${bs?VR:''}<div class="lg2">${bs?`${dot('#e5484d',lg[0])} · ${dot('#a855f7',lg[1])} · ${dot('#f5a524',lg[2])} · ${dot('#3b82f6',lg[3])}`:`${dot('#f5a524','holiday / observance')} · ${dot('#3b82f6','your task')}`}<br>${u.note}</div><div class="act"><button data-a="today">${u.today}</button></div>`}
+function drawCal(){renderCal('BS');renderCal('AD')}
+async function clearRT(){try{await KV.del('rt')}catch(e){}RB=null;RTN='';ls.s('acl_rtn','');drawCal()}
+const calClick=mode=>e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,bs=mode==='BS',st=bs?CB:CA;
+ if(b.dataset.del){EV=EV.filter(x=>x.id!==b.dataset.del);ls.s('acl_ev',EV)}
+ else if(b.dataset.ics){const ev=EV.find(x=>x.id===b.dataset.ics);if(ev)ics(ev);return}
+ else if(a==='add'){addTask(bs?'b':'a');return}
+ else if(a==='test'){unlock();ring();showAlarm({id:'test',x:'Test alarm',t:'',d:st.iso});return}
+ else if(a==='rt'){$('rtf').click();return}
+ else if(a==='rtx'){clearRT();return}
+ else if(a==='prev'||a==='next'){const s=a==='next'?1:-1;if(bs){st.bm+=s;if(st.bm<0){st.bm=11;st.by--}if(st.bm>11){st.bm=0;st.by++}st.by=Math.min(2090,Math.max(2000,st.by))}else{st.m+=s;if(st.m<0){st.m=11;st.y--}if(st.m>11){st.m=0;st.y++}}st.s=null}
+ else if(a==='today'){Object.assign(st,mkSt())}
+ else if(b.dataset.d)st.s=+b.dataset.d;
+ drawCal()};
+$('cal').onclick=calClick('BS');$('cal2').onclick=calClick('AD');
+$('cal').onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='ttb')addTask('b')};$('cal2').onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='tta')addTask('a')};
+$('rtf').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;
+ if(!(/^audio\//.test(f.type||'')||/\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|amr|3gp|mp4|weba)$/i.test(f.name||''))){showToast('Please choose an audio file (mp3, m4a, wav…)');e.target.value='';return}
+ if(f.size>25e6){showToast('File too large (max 25 MB)');e.target.value='';return}
+ RB=f;RTN=f.name;ls.s('acl_rtn',RTN);let m='🎵 '+f.name+' set — tap Test alarm to listen';
+ try{await KV.set('rt',f)}catch(x){m='🎵 '+f.name+' will work until you close the app (could not save it on this device)'}
+ showToast(m);e.target.value='';drawCal()};
+(async()=>{try{RB=(await KV.get('rt'))||null;if(!RB)RTN='';ls.s('acl_rtn',RTN);drawCal()}catch(e){RB=null;RTN='';ls.s('acl_rtn','');drawCal()}})();
+const TZM={};`AF|Asia/Kabul
+AL|Europe/Tirane
+DZ|Africa/Algiers
+AD|Europe/Andorra
+AO|Africa/Luanda
+AG|America/Antigua
+AR|America/Argentina/Buenos_Aires
+AM|Asia/Yerevan
+AU|Australia/Sydney,Australia/Melbourne,Australia/Brisbane,Australia/Adelaide,Australia/Perth,Australia/Darwin,Australia/Hobart
+AT|Europe/Vienna
+AZ|Asia/Baku
+BS|America/Nassau
+BH|Asia/Bahrain
+BD|Asia/Dhaka
+BB|America/Barbados
+BY|Europe/Minsk
+BE|Europe/Brussels
+BZ|America/Belize
+BJ|Africa/Porto-Novo
+BT|Asia/Thimphu
+BO|America/La_Paz
+BA|Europe/Sarajevo
+BW|Africa/Gaborone
+BR|America/Sao_Paulo,America/Manaus,America/Rio_Branco
+BN|Asia/Brunei
+BG|Europe/Sofia
+BF|Africa/Ouagadougou
+BI|Africa/Bujumbura
+KH|Asia/Phnom_Penh
+CM|Africa/Douala
+CA|America/Toronto,America/St_Johns,America/Halifax,America/Winnipeg,America/Edmonton,America/Vancouver
+CV|Atlantic/Cape_Verde
+CF|Africa/Bangui
+TD|Africa/Ndjamena
+CL|America/Santiago
+CN|Asia/Shanghai
+CO|America/Bogota
+KM|Indian/Comoro
+CG|Africa/Brazzaville
+CD|Africa/Kinshasa,Africa/Lubumbashi
+CR|America/Costa_Rica
+CI|Africa/Abidjan
+HR|Europe/Zagreb
+CU|America/Havana
+CY|Asia/Nicosia
+CZ|Europe/Prague
+DK|Europe/Copenhagen
+DJ|Africa/Djibouti
+DM|America/Dominica
+DO|America/Santo_Domingo
+EC|America/Guayaquil,Pacific/Galapagos
+EG|Africa/Cairo
+SV|America/El_Salvador
+GQ|Africa/Malabo
+ER|Africa/Asmara
+EE|Europe/Tallinn
+SZ|Africa/Mbabane
+ET|Africa/Addis_Ababa
+FJ|Pacific/Fiji
+FI|Europe/Helsinki
+FR|Europe/Paris
+GA|Africa/Libreville
+GM|Africa/Banjul
+GE|Asia/Tbilisi
+DE|Europe/Berlin
+GH|Africa/Accra
+GR|Europe/Athens
+GD|America/Grenada
+GT|America/Guatemala
+GN|Africa/Conakry
+GW|Africa/Bissau
+GY|America/Guyana
+HT|America/Port-au-Prince
+HN|America/Tegucigalpa
+HK|Asia/Hong_Kong
+HU|Europe/Budapest
+IS|Atlantic/Reykjavik
+IN|Asia/Kolkata
+ID|Asia/Jakarta,Asia/Makassar,Asia/Jayapura
+IR|Asia/Tehran
+IQ|Asia/Baghdad
+IE|Europe/Dublin
+IL|Asia/Jerusalem
+IT|Europe/Rome
+JM|America/Jamaica
+JP|Asia/Tokyo
+JO|Asia/Amman
+KZ|Asia/Almaty,Asia/Aqtobe
+KE|Africa/Nairobi
+KI|Pacific/Tarawa
+XK|Europe/Belgrade
+KW|Asia/Kuwait
+KG|Asia/Bishkek
+LA|Asia/Vientiane
+LV|Europe/Riga
+LB|Asia/Beirut
+LS|Africa/Maseru
+LR|Africa/Monrovia
+LY|Africa/Tripoli
+LI|Europe/Vaduz
+LT|Europe/Vilnius
+LU|Europe/Luxembourg
+MO|Asia/Macau
+MG|Indian/Antananarivo
+MW|Africa/Blantyre
+MY|Asia/Kuala_Lumpur
+MV|Indian/Maldives
+ML|Africa/Bamako
+MT|Europe/Malta
+MH|Pacific/Majuro
+MR|Africa/Nouakchott
+MU|Indian/Mauritius
+MX|America/Mexico_City,America/Cancun,America/Tijuana
+FM|Pacific/Pohnpei
+MD|Europe/Chisinau
+MC|Europe/Monaco
+MN|Asia/Ulaanbaatar
+ME|Europe/Podgorica
+MA|Africa/Casablanca
+MZ|Africa/Maputo
+MM|Asia/Yangon
+NA|Africa/Windhoek
+NR|Pacific/Nauru
+NP|Asia/Kathmandu
+NL|Europe/Amsterdam
+NZ|Pacific/Auckland
+NI|America/Managua
+NE|Africa/Niamey
+NG|Africa/Lagos
+KP|Asia/Pyongyang
+MK|Europe/Skopje
+NO|Europe/Oslo
+OM|Asia/Muscat
+PK|Asia/Karachi
+PW|Pacific/Palau
+PS|Asia/Hebron
+PA|America/Panama
+PG|Pacific/Port_Moresby
+PY|America/Asuncion
+PE|America/Lima
+PH|Asia/Manila
+PL|Europe/Warsaw
+PT|Europe/Lisbon,Atlantic/Azores
+QA|Asia/Qatar
+RO|Europe/Bucharest
+RU|Europe/Moscow,Europe/Kaliningrad,Asia/Yekaterinburg,Asia/Novosibirsk,Asia/Vladivostok,Asia/Kamchatka
+RW|Africa/Kigali
+KN|America/St_Kitts
+LC|America/St_Lucia
+VC|America/St_Vincent
+WS|Pacific/Apia
+SM|Europe/San_Marino
+ST|Africa/Sao_Tome
+SA|Asia/Riyadh
+SN|Africa/Dakar
+RS|Europe/Belgrade
+SC|Indian/Mahe
+SL|Africa/Freetown
+SG|Asia/Singapore
+SK|Europe/Bratislava
+SI|Europe/Ljubljana
+SB|Pacific/Guadalcanal
+SO|Africa/Mogadishu
+ZA|Africa/Johannesburg
+KR|Asia/Seoul
+SS|Africa/Juba
+ES|Europe/Madrid,Atlantic/Canary
+LK|Asia/Colombo
+SD|Africa/Khartoum
+SR|America/Paramaribo
+SE|Europe/Stockholm
+CH|Europe/Zurich
+SY|Asia/Damascus
+TW|Asia/Taipei
+TJ|Asia/Dushanbe
+TZ|Africa/Dar_es_Salaam
+TH|Asia/Bangkok
+TL|Asia/Dili
+TG|Africa/Lome
+TO|Pacific/Tongatapu
+TT|America/Port_of_Spain
+TN|Africa/Tunis
+TR|Europe/Istanbul
+TM|Asia/Ashgabat
+TV|Pacific/Funafuti
+UG|Africa/Kampala
+UA|Europe/Kiev
+AE|Asia/Dubai
+GB|Europe/London
+US|America/New_York,America/Chicago,America/Denver,America/Phoenix,America/Los_Angeles,America/Anchorage,Pacific/Honolulu
+UY|America/Montevideo
+UZ|Asia/Tashkent
+VU|Pacific/Efate
+VA|Europe/Rome
+VE|America/Caracas
+VN|Asia/Ho_Chi_Minh
+YE|Asia/Aden
+ZM|Africa/Lusaka
+ZW|Africa/Harare`.split('\n').forEach(l=>{const[i,z]=l.split('|');TZM[i]=z.split(',')});
+function drawRegion(){const iso=S.rg||'IN',d=by(iso),zs=TZM[iso]||['UTC'],z=zs.includes(S.rz)?S.rz:zs[0];S.rz=z;
+ $('rg').innerHTML=`<button class="sel" id="rgb" style="width:100%"><span class="f">${flag(iso)}</span><span><b>${esc(d.n)}</b><small>${esc(d.m)} (${d.c}) · tap to change</small></span></button>${zs.length>1?`<select id="rgz" class="rgsel" aria-label="City">${zs.map(q=>`<option value="${q}"${q===z?' selected':''}>${q.split('/').pop().replace(/_/g,' ')}</option>`).join('')}</select>`:''}<div class="res" style="margin-top:10px"><div class="clk" id="rgT">--:--:--</div><div id="rgD" style="font-size:18px;font-weight:700"></div></div><div class="dd"><div class="li"><span>Time zone</span><span>${esc(z)}</span></div><div class="li"><span>UTC offset</span><span id="rgO"></span></div><div class="li"><span>Compared to your phone</span><span id="rgV"></span></div>${iso==='NP'?'<div class="li"><span>🇳🇵 वि.सं.</span><span id="rgB"></span></div>':''}<div class="li"><span>Currency</span><span>${d.s} ${d.c} · ${esc(d.m)}</span></div></div><div class="act"><button id="rgx">💱 Convert to ${d.c}</button></div>`;
+ ls.s('acl_s',S);tickRegion()}
+function tickRegion(){const T=$('rgT');if(!T||!$('rgD'))return;const z=S.rz,now=new Date();
+ const F=(o,l)=>{try{return new Intl.DateTimeFormat(l||'en-US',Object.assign({timeZone:z},o)).format(now)}catch(x){return null}};
+ const t=F({hour:'numeric',minute:'2-digit',second:'2-digit',hour12:true});
+ if(!t){T.textContent='—';$('rgD').textContent='This time zone is not supported on this device';return}
+ T.textContent=t;$('rgD').textContent=F({weekday:'long',day:'numeric',month:'long',year:'numeric'},(S.l||'en-US')+'-u-ca-gregory')||'';
+ const off=zz=>{const p=new Intl.DateTimeFormat('en-US',{timeZone:zz,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric'}).formatToParts(now).reduce((a,x)=>(a[x.type]=+x.value,a),{});return Math.round((Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second)-Math.floor(now/1000)*1000)/6e4)};
+ try{const o=off(z),a=Math.abs(o),dv=o+now.getTimezoneOffset(),b=Math.abs(dv);
+  if($('rgO'))$('rgO').textContent='UTC'+(o<0?'−':'+')+p2(Math.floor(a/60))+':'+p2(a%60);
+  if($('rgV'))$('rgV').textContent=dv===0?'Same time':`${Math.floor(b/60)}h${b%60?' '+b%60+'m':''} ${dv>0?'ahead':'behind'}`;
+  if($('rgB')){const q=new Intl.DateTimeFormat('en-US',{timeZone:z,year:'numeric',month:'numeric',day:'numeric'}).formatToParts(now).reduce((a,x)=>(a[x.type]=+x.value,a),{}),bd=ad2bs(new Date(q.year,q.month-1,q.day));$('rgB').textContent=bd?`${ndn(bd.y)} ${BSNE[bd.m]} ${ndn(bd.d)}`:'—'}}catch(x){}}
+$('rg').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='rgb')pick(i=>{S.rg=i;S.rz=null;if(by(i).c!==by(S.f).c)S.t=i;render();drawRegion()});
+ else if(b.id==='rgx'){const i=S.rg||'IN';if(by(i).c!==by(S.f).c){S.t=i;render()}if($('pgs').scrollTo)$('pgs').scrollTo({left:0,behavior:'smooth'})}};
+$('rg').onchange=e=>{if(e.target.id==='rgz'){S.rz=e.target.value;ls.s('acl_s',S);tickRegion()}};
+drawRegion();setInterval(tickRegion,1000);
+const PG=$('pgs'),TBN=$('tabs');
+TBN.onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.p!==undefined&&PG.scrollTo)PG.scrollTo({left:+b.dataset.p*PG.clientWidth,behavior:'smooth'})};
+PG.onscroll=()=>{const i=Math.round(PG.scrollLeft/(PG.clientWidth||1));if(TBN.querySelectorAll)TBN.querySelectorAll('button').forEach((b,k)=>b.classList.toggle('on',k===i))};
+const LG=[['hi-IN','हिन्दी','बराबर'],['en-US','English','equals'],['ne-NP','नेपाली','बराबर'],['bn-BD','বাংলা','সমান'],['ur-PK','اردو','برابر'],['ar-SA','العربية','يساوي'],['zh-CN','中文','等于'],['es-ES','Español','es igual a'],['fr-FR','Français','égale'],['ru-RU','Русский','равно'],['pt-BR','Português','é igual a'],['ja-JP','日本語','イコール'],['ko-KR','한국어','같음'],['de-DE','Deutsch','gleich'],['it-IT','Italiano','uguale a'],['tr-TR','Türkçe','eşittir'],['id-ID','Indonesia','sama dengan'],['ms-MY','Melayu','sama dengan'],['th-TH','ไทย','เท่ากับ'],['vi-VN','Tiếng Việt','bằng'],['fa-IR','فارسی','برابر است با'],['sw-KE','Kiswahili','ni sawa na'],['ta-IN','தமிழ்','சமம்'],['te-IN','తెలుగు','సమానం'],['mr-IN','मराठी','बरोबर'],['gu-IN','ગુજરાતી','બરાબર'],['pa-IN','ਪੰਜਾਬੀ','ਬਰਾਬਰ'],['ml-IN','മലയാളം','തുല്യം'],['kn-IN','ಕನ್ನಡ','ಸಮಾನ'],['si-LK','සිංහල','සමාන'],['my-MM','မြန်မာ','ညီမျှသည်'],['km-KH','ខ្មែរ','ស្មើនឹង'],['pl-PL','Polski','równa się'],['uk-UA','Українська','дорівнює'],['nl-NL','Nederlands','is gelijk aan'],['el-GR','Ελληνικά','ισούται με'],['he-IL','עברית','שווה ל'],['hu-HU','Magyar','egyenlő'],['cs-CZ','Čeština','se rovná'],['ro-RO','Română','este egal cu'],['sv-SE','Svenska','är lika med'],['fil-PH','Filipino','ay katumbas ng']];
+$('lg').innerHTML=LG.map(l=>`<option value="${l[0]}">${l[1]}</option>`).join('');S.l=S.l||'hi-IN';$('lg').value=S.l;$('lg').onchange=e=>{S.l=e.target.value;ls.s('acl_s',S);drawCal()};
+function cn(d){try{const n=new Intl.DisplayNames(S.l,{type:'currency'}).of(d.c);return n&&n!==d.c?n:d.m}catch(e){return d.m}}
+function say(){const F=by(S.f),T2=by(S.t),a=val(S.a),r=rate(S.f,S.t);if(r===null||isNaN(a)||typeof speechSynthesis==='undefined')return;const l=LG.find(x=>x[0]===S.l)||LG[0],f=new Intl.NumberFormat(S.l,{maximumFractionDigits:2});const u=new SpeechSynthesisUtterance(`${f.format(a)} ${cn(F)} ${l[2]} ${f.format(a*r)} ${cn(T2)}`);u.lang=S.l;speechSynthesis.cancel();speechSynthesis.speak(u)}
+$('spk').onclick=say;
+const X=`IN|रुपया,रुपये,रुपए,रूपये,भारत,भारतीय,इंडिया,rupee,rupees,indian,印度卢比,卢比,روبية,روپیہ,রুপি,ভারত,рупия,рупий,roupie,rupia
+NP|नेपाली रुपये,नेपाली रुपया,नेपाली रुपए,नेपाली रुपैयाँ,नेपाल,नेपाली,nepali rupee,nepali rupees,nepali,尼泊尔卢比,尼泊尔,نيبال,نیپال,নেপাল,непал,népal
+MY|रिंगिट,रिंगेट,रिंगित,मलेशिया,मलेशियन,मलेशियाई,मलेसिया,ringgit,malaysian,林吉特,马来西亚,رينغيت,ماليزيا,ринггит,малайзия,রিঙ্গিত,মালয়েশিয়া,ملائیشیا,رنگٹ
+US|डॉलर,डालर,अमेरिकी,अमेरिका,dollar,dollars,dolar,dólar,dólares,美元,دولار,доллар,долларов,ডলার,ڈالر,american
+DE|यूरो,युरो,euros,欧元,يورو,евро,ইউরো,یورو
+GB|पाउंड,पौंड,ब्रिटिश,ब्रिटेन,pound,pounds,sterling,英镑,جنيه إسترليني,фунт,পাউন্ড,پاؤنڈ,libra
+JP|येन,yen,日元,日圆,ين,иена,иен,জাপান,जापान,ইয়েন,ین,iene
+CN|युआन,यूआन,चीन,चीनी,yuan,renminbi,人民币,元,يوان,юань,চীন,ইউয়ান,یوان
+PK|पाकिस्तानी,पाकिस्तान,pakistani,巴基斯坦,باكستان,пакистан,পাকিস্তান,پاکستان
+BD|टका,টাকা,taka,बांग्लादेश,बांग्लादेशी,孟加拉,بنغلاديش,бангладеш,বাংলাদেশ,بنگلہ دیش
+AE|दिरहम,dirham,dirhams,درهم,дирхам,দিরহাম,درہم,अमीरात,dubai,दुबई
+SA|सऊदी,riyal,riyals,saudi,沙特,ريال,риял,সৌদি,ریال
+AU|ऑस्ट्रेलियाई,ऑस्ट्रेलिया,australian,澳元
+CA|कनाडाई,कनाडा,canadian,加元
+SG|सिंगापुर,新加坡,سنغافورة,сингапур,সিঙ্গাপুর,سنگاپور
+TH|बाहत,भात,baht,泰铢,بات,бат,थाईलैंड,थाई,thai
+KR|वोन,won,韩元,وون,вон,কোরিয়া,कोरिया
+RU|रूबल,रूसी,रूस,ruble,rouble,卢布,روبل,рубль,рублей,রুবল
+BR|रियल,real,ब्राज़ील,ब्राजील,巴西,реал,برازيل,রিয়াল,reais
+ID|रुपिया,rupiah,印尼,इंडोनेशिया
+LK|श्रीलंका,श्रीलंकाई,sri lankan
+TR|लीरा,lira,里拉,ليرة,лира,तुर्की,turkey
+CH|फ़्रैंक,फ्रैंक,franc,francs,瑞士法郎,فرنك,франк,स्विस,swiss`;
+const XX=`BD|बांग्ला,बंगला,बंगाली,bangla,bengali,bangladeshi,बांग्लादेशी
+JP|जापानी,japanese,日本人
+CN|चीनी,chinese,中国人
+KR|कोरियाई,korean
+US|अमेरिकन,american,usa
+GB|ब्रिटिश,british,english pound,uk
+DE|जर्मन,german
+FR|फ्रेंच,फ़्रेंच,french
+IT|इटालियन,italian
+MX|मैक्सिकन,mexican,peso,पेसो
+EG|मिस्री,egyptian,मिस्र
+NG|नाइजीरियाई,nigerian
+KE|केन्याई,kenyan,shilling,शिलिंग
+ZA|दक्षिण अफ़्रीकी,दक्षिण अफ्रीकी,south african,rand,रैंड
+ID|इंडोनेशियाई,indonesian
+PH|फ़िलीपीनी,फिलीपींस,filipino
+VN|वियतनामी,vietnamese,dong,दोंग
+IR|ईरानी,iranian,ईरान
+IQ|इराकी,iraqi,इराक
+IL|इज़राइली,इजराइली,israeli,शेकेल,shekel
+AF|अफ़गानी,अफगानी,afghan,afghani,अफ़गानिस्तान,अफगानिस्तान
+BT|भूटानी,bhutanese,भूटान
+MM|म्यांमार,बर्मा,burmese
+OM|ओमानी,omani,ओमान
+QA|क़तरी,कतरी,qatari,कतर
+KW|कुवैती,kuwaiti,कुवैत,दीनार,dinar
+JO|जॉर्डन
+LB|लेबनान
+SY|सीरिया
+YE|यमन`;
+let AL,KS;
+const N=s=>s.toLowerCase().normalize('NFC');
+function buildAl(){const m=new Map(),pf={USD:'US',EUR:'DE',GBP:'GB',AUD:'AU',CAD:'CA',CHF:'CH',ILS:'IL',XOF:'SN',XAF:'CM',XCD:'AG',NZD:'NZ',ZAR:'ZA'},io=c=>pf[c]||D.find(d=>d.c===c).i,st=(k,v)=>{k=N(k).trim();if(k&&!m.has(k))m.set(k,v)};
+ D.forEach(d=>{st(d.n,d.i);st(d.m,io(d.c));const c=d.c.toLowerCase();if(c!=='all'&&c!=='try')st(c,io(d.c))});
+ for(const tg of new Set(LG.map(l=>l[0].split('-')[0]))){try{const R=new Intl.DisplayNames(tg,{type:'region'}),C=new Intl.DisplayNames(tg,{type:'currency'});
+  D.forEach(d=>{try{const a=R.of(d.i);if(a&&a!==d.i)st(a,d.i)}catch(e){}try{const b=C.of(d.c);if(b&&b!==d.c)st(b,io(d.c))}catch(e){}})}catch(e){}}
+ (X+'\n'+XX).split('\n').forEach(l=>{const[i,s]=l.split('|');s.split(',').forEach(w=>{w=N(w).trim();if(w)m.set(w,i)})});return m}
+const nz=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k.normalize('NFC'),v]));
+const Wn=nz({'एक':1,'दो':2,'तीन':3,'चार':4,'पाँच':5,'पांच':5,'छह':6,'छः':6,'सात':7,'आठ':8,'नौ':9,'दस':10,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10});
+const Mn=nz({'हज़ार':1e3,'हजार':1e3,thousand:1e3,hazar:1e3,hazaar:1e3,'लाख':1e5,lakh:1e5,lac:1e5,'करोड़':1e7,'करोड':1e7,crore:1e7,'सौ':100,hundred:100,million:1e6,'मिलियन':1e6,billion:1e9,'बिलियन':1e9});
+const wr=w=>/^[a-z]+$/.test(w)?`(?<![a-z])${w}(?![a-z])`:`(?<![\u0900-\u097F])${w}(?![\u0900-\u097F])`;
+function amt(t){const nk=Object.keys(Wn).map(wr).join('|'),mk=Object.keys(Mn).sort((a,b)=>b.length-a.length).map(wr).join('|');
+ for(const m of t.matchAll(new RegExp(`(\\d+\\.?\\d*|${nk})?\\s*(${mk})?`,'g'))){if(!m[1]&&!m[2])continue;const n=m[1]?(Wn[m[1]]??parseFloat(m[1])):1;return n*(Mn[m[2]]||1)}return 1}
+function parseV(t){if(!AL){AL=buildAl();KS=[...AL.keys()].sort((a,b)=>b.length-a.length)}
+ t=t.toLowerCase().normalize('NFC').replace(/[\u0966-\u096F\u09E6-\u09EF\u0660-\u0669\u06F0-\u06F9]/g,c=>{const k=c.charCodeAt(0);return k-[0x966,0x9E6,0x660,0x6F0].find(b=>k>=b&&k<=b+9)}).replace(/(\d),(?=\d{3})/g,'$1');
+ const a=amt(t),used=Array(t.length).fill(0),hits=[];
+ for(const k of KS){const lat=/^[a-z ]+$/.test(k);let p=t.indexOf(k);while(p>-1){let ok=!used.slice(p,p+k.length).some(Boolean);if(ok&&lat){if((p>0&&/[a-z]/.test(t[p-1]))||!/^(?:e?s)?(?![a-z])/.test(t.slice(p+k.length)))ok=false}
+  if(ok){hits.push([p,AL.get(k)]);for(let q=p;q<p+k.length;q++)used[q]=1}p=t.indexOf(k,p+1)}}
+ hits.sort((x,y)=>x[0]-y[0]);const isos=hits.map(x=>x[1]).filter((v,i,z)=>i===0||v!==z[i-1]);return{a:String(a),f:isos[0],t:isos[1]}}
+const SR=globalThis.SpeechRecognition||globalThis.webkitSpeechRecognition;
+$('mic').onclick=()=>{if(!SR){$('er').textContent='Voice input is not supported in this browser. Try Chrome.';return}
+ const r=new SR();r.lang=S.l;r.interimResults=false;r.onstart=()=>{$('mic').textContent='🎙️ Listening…'};r.onend=()=>{$('mic').textContent='🎤 Speak'};
+ r.onerror=e=>{$('er').textContent='Voice error: '+e.error+'. Try Chrome and allow the microphone.'};
+ r.onresult=e=>{const t=e.results[0][0].transcript,p=parseV(t);if(p.f&&p.t){S.a=p.a;S.f=p.f;S.t=p.t;render();$('er').textContent='Heard: '+t;say()}else $('er').textContent='Could not find two currencies. Heard: "'+t+'"'};r.start()};
+drawCal();render();load();setInterval(load,60000);
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
